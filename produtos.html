@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo de Produtos | Ciacarne</title>
+  <title>Loja | Ciacarne</title>
+  <meta
+    name="description"
+    content="Loja Ciacarne com produtos processados, temperados e in natura, filtros rápidos, destaques e compra pelo WhatsApp."
+  />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,84 +30,180 @@
   <div id="site-header"></div>
 
   <main>
-    <section class="page-hero">
+    <section class="store-page-hero">
       <div class="container">
-        <div class="breadcrumb">
+        <div class="breadcrumb store-breadcrumb">
           <a href="index.html">Home</a>
           <span>/</span>
-          <span>Catálogo de Produtos</span>
+          <span>Loja</span>
         </div>
 
-        <div class="page-hero-content">
-          <span class="section-kicker">Catálogo</span>
-          <h1>Linhas de produtos Ciacarne</h1>
-          <p>
-            O catálogo agora reúne processados, temperados e in natura em uma estrutura
-            visual mais comercial, organizada e pronta para crescer.
-          </p>
+        <div class="store-page-hero-grid">
+          <div class="store-page-hero-content">
+            <span class="section-kicker">Loja Ciacarne</span>
+            <h1>Escolha sua linha e compre com mais facilidade.</h1>
+            <p>
+              Explore os destaques da loja com uma navegação mais comercial,
+              filtros rápidos e produtos organizados para compra, vitrine e atendimento.
+            </p>
+
+            <div class="store-page-hero-actions">
+              <a href="#catalogSection" class="btn-primary">Ver produtos</a>
+              <a
+                href="https://wa.me/5531980392433"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary"
+              >
+                Comprar no WhatsApp
+              </a>
+            </div>
+
+            <div class="store-page-hero-tags">
+              <span><i class="fa-solid fa-fire"></i> Ofertas</span>
+              <span><i class="fa-solid fa-medal"></i> Mais vendidos</span>
+              <span><i class="fa-solid fa-bag-shopping"></i> Compra rápida</span>
+            </div>
+          </div>
+
+          <div class="store-page-hero-offer">
+            <span class="store-page-offer-badge">Destaque da semana</span>
+            <h2>Linha Processados</h2>
+            <p>
+              Bacon, costelas, linguiças e defumados com mais apelo de vitrine e compra.
+            </p>
+
+            <div class="store-page-offer-price">
+              <small>Ofertas a partir de</small>
+              <strong>R$ 24,90</strong>
+              <span>consulte disponibilidade</span>
+            </div>
+
+            <a href="produtos.html?line=Processados" class="section-link">
+              Explorar linha
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="catalog-section">
-      <div class="container">
-        <div class="catalog-toolbar">
-          <div class="catalog-search">
-            <label for="catalogSearch">Buscar produto</label>
-            <input
-              id="catalogSearch"
-              type="text"
-              placeholder="Ex.: bacon, linguiça, costela, picanha, lombo..."
-            />
+    <section class="store-page-benefits">
+      <div class="container store-page-benefits-grid">
+        <div class="store-page-benefit">
+          <i class="fa-solid fa-layer-group"></i>
+          <div>
+            <strong>Loja organizada</strong>
+            <span>Processados, temperados e in natura em uma vitrine mais clara.</span>
           </div>
+        </div>
 
-          <div class="catalog-filters">
-            <div class="catalog-filter-box">
-              <label for="lineFilter">Linha</label>
-              <select id="lineFilter">
-                <option>Todas</option>
-                <option>Processados</option>
-                <option>Temperados</option>
-                <option>In Natura</option>
-              </select>
+        <div class="store-page-benefit">
+          <i class="fa-brands fa-whatsapp"></i>
+          <div>
+            <strong>Pedido rápido</strong>
+            <span>Fale direto com a equipe comercial para comprar com agilidade.</span>
+          </div>
+        </div>
+
+        <div class="store-page-benefit">
+          <i class="fa-solid fa-tags"></i>
+          <div>
+            <strong>Destaques e ofertas</strong>
+            <span>Mais força visual para produtos com maior potencial de giro.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="store-page-quick-categories">
+      <div class="container">
+        <div class="store-page-pills">
+          <a href="produtos.html?line=Processados" class="store-page-pill">Processados</a>
+          <a href="produtos.html?line=Temperados" class="store-page-pill">Temperados</a>
+          <a href="produtos.html?line=In%20Natura" class="store-page-pill">In Natura</a>
+          <a href="produtos.html?tag=bacon" class="store-page-pill">Linha Bacon</a>
+          <a href="produtos.html?tag=costela" class="store-page-pill">Costelas</a>
+          <a href="produtos.html?tag=linguicas" class="store-page-pill">Linguiças</a>
+          <a href="produtos.html?tag=destaques" class="store-page-pill active">Mais vendidos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section store-catalog-section" id="catalogSection">
+      <div class="container">
+        <div class="store-toolbar-card">
+          <div class="catalog-toolbar store-catalog-toolbar">
+            <div class="catalog-search store-catalog-search">
+              <label for="catalogSearch">Buscar produto</label>
+              <div class="store-search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  id="catalogSearch"
+                  type="text"
+                  placeholder="Ex.: bacon, linguiça, costela, picanha, lombo..."
+                />
+              </div>
             </div>
 
-            <div class="catalog-filter-box">
-              <label for="tempFilter">Conservação</label>
-              <select id="tempFilter">
-                <option>Todas</option>
-                <option>Defumado</option>
-                <option>Congelado</option>
-                <option>Resfriado</option>
-                <option>Cozido</option>
-                <option>Variado</option>
-              </select>
-            </div>
+            <div class="catalog-filters store-catalog-filters">
+              <div class="catalog-filter-box">
+                <label for="lineFilter">Linha</label>
+                <select id="lineFilter">
+                  <option>Todas</option>
+                  <option>Processados</option>
+                  <option>Temperados</option>
+                  <option>In Natura</option>
+                </select>
+              </div>
 
-            <div class="catalog-filter-box">
-              <label for="focusFilter">Formato</label>
-              <select id="focusFilter">
-                <option>Todos</option>
-                <option>Peso fechado</option>
-                <option>Venda consultiva</option>
-                <option>Kit</option>
-                <option>Premium</option>
-                <option>Varejo</option>
-                <option>B2B</option>
-                <option>Campanha</option>
-                <option>Consultivo</option>
-                <option>Tradicional</option>
-                <option>Diferenciado</option>
-                <option>Destaque</option>
-              </select>
+              <div class="catalog-filter-box">
+                <label for="tempFilter">Conservação</label>
+                <select id="tempFilter">
+                  <option>Todas</option>
+                  <option>Defumado</option>
+                  <option>Congelado</option>
+                  <option>Resfriado</option>
+                  <option>Cozido</option>
+                  <option>Variado</option>
+                </select>
+              </div>
+
+              <div class="catalog-filter-box">
+                <label for="focusFilter">Formato</label>
+                <select id="focusFilter">
+                  <option>Todos</option>
+                  <option>Peso fechado</option>
+                  <option>Venda consultiva</option>
+                  <option>Kit</option>
+                  <option>Premium</option>
+                  <option>Varejo</option>
+                  <option>B2B</option>
+                  <option>Campanha</option>
+                  <option>Consultivo</option>
+                  <option>Tradicional</option>
+                  <option>Diferenciado</option>
+                  <option>Destaque</option>
+                </select>
+              </div>
+
+              <div class="catalog-filter-box">
+                <label for="catalogSort">Ordenar por</label>
+                <select id="catalogSort">
+                  <option>Destaques</option>
+                  <option>Mais vendidos</option>
+                  <option>Menor preço</option>
+                  <option>Maior preço</option>
+                  <option>Novidades</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="catalog-layout">
-          <aside class="catalog-sidebar">
-            <div class="filter-panel">
-              <h3>Filtros rápidos</h3>
+        <div class="catalog-layout store-catalog-layout">
+          <aside class="catalog-sidebar store-catalog-sidebar">
+            <div class="filter-panel store-side-panel">
+              <h3>Compre por linha</h3>
               <div class="filter-tag-list">
                 <span class="filter-tag active">Todos</span>
                 <span class="filter-tag">Processados</span>
@@ -115,22 +215,53 @@
               </div>
             </div>
 
-            <div class="filter-panel">
-              <h3>Leitura comercial</h3>
+            <div class="filter-panel store-side-panel store-side-highlight">
+              <span class="store-side-kicker">Compra rápida</span>
+              <h3>Quer fechar pelo WhatsApp?</h3>
               <p>
-                Agora a vitrine passa a puxar os produtos direto da base dinâmica,
-                deixando o catálogo mais fácil de manter, atualizar e expandir.
+                Se preferir, você pode falar direto com a equipe comercial e acelerar o pedido.
               </p>
+
+              <a
+                href="https://wa.me/5531980392433"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary"
+              >
+                Falar agora
+              </a>
+            </div>
+
+            <div class="filter-panel store-side-panel">
+              <h3>Por que essa loja vende melhor</h3>
+              <ul class="store-side-list">
+                <li><i class="fa-solid fa-check"></i> Produtos com visual mais forte</li>
+                <li><i class="fa-solid fa-check"></i> Filtros rápidos para navegação</li>
+                <li><i class="fa-solid fa-check"></i> Vitrine mais próxima de e-commerce</li>
+              </ul>
             </div>
           </aside>
 
-          <div class="catalog-content">
-            <div class="catalog-summary">
-              <p><strong>Carregando produtos...</strong> aguarde um instante.</p>
-              <a href="#" class="section-link">Baixar catálogo</a>
+          <div class="catalog-content store-catalog-content">
+            <div class="catalog-summary store-catalog-summary">
+              <div class="store-catalog-summary-text">
+                <p><strong>Carregando produtos...</strong> aguarde um instante.</p>
+                <span>Confira destaques, ofertas e linhas mais procuradas da loja.</span>
+              </div>
+
+              <div class="store-catalog-summary-actions">
+                <a
+                  href="https://wa.me/5531980392433"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="section-link"
+                >
+                  Solicitar catálogo
+                </a>
+              </div>
             </div>
 
-            <div class="catalog-grid" id="catalogGrid">
+            <div class="catalog-grid store-grid-commerce" id="catalogGrid">
               <div class="catalog-loading-state">
                 Os produtos serão carregados automaticamente pela base dinâmica.
               </div>
@@ -140,21 +271,35 @@
       </div>
     </section>
 
-    <section class="cta-banner" id="contato">
+    <section class="store-bottom-cta" id="contato">
       <div class="container">
-        <div class="cta-banner-content">
+        <div class="cta-banner-content store-bottom-cta-content">
           <div class="cta-banner-text">
-            <span class="section-kicker section-kicker-light">Contato comercial</span>
-            <h2>O catálogo já apresenta as três linhas principais.</h2>
+            <span class="section-kicker section-kicker-light">Atendimento comercial</span>
+            <h2>Encontrou a linha certa? Agora é hora de vender melhor.</h2>
             <p>
-              Com processados, temperados e in natura no mesmo ambiente, a vitrine fica
-              muito mais completa e mais forte para a apresentação comercial.
+              Use a loja para explorar os produtos e finalize sua compra com apoio comercial rápido.
             </p>
           </div>
 
           <div class="cta-banner-actions">
-            <a href="#" class="btn-primary btn-primary-light">Solicitar proposta</a>
-            <a href="#" class="btn-outline-light">Falar no WhatsApp</a>
+            <a
+              href="https://wa.me/5531980392433"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary btn-primary-light"
+            >
+              Solicitar proposta
+            </a>
+
+            <a
+              href="https://wa.me/5531980392433"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline-light"
+            >
+              Falar no WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -165,6 +310,7 @@
 
   <script src="assets/js/products-data.js"></script>
   <script src="assets/js/load-partials.js"></script>
+  <script src="assets/js/store-header.js"></script>
   <script src="assets/js/script.js"></script>
 </body>
 </html>

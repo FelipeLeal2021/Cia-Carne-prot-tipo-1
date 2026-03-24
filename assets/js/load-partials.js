@@ -17,6 +17,6 @@ async function loadPartial(selector, file) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  await loadPartial("#header", "partials/header.html");
-  await loadPartial("#footer", "partials/footer.html");
+  await loadPartial("#site-header", "partials/header.html");
+  await loadPartial("#site-footer", "partials/footer.html");
 });

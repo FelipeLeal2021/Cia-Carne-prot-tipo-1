@@ -1,132 +1,91 @@
-const partialTargets = [
-  { selector: "#site-header", url: "partials/header.html" },
-  { selector: "#site-footer", url: "partials/footer.html" }
-];
-
-document.addEventListener("DOMContentLoaded", async () => {
-  await loadPartials();
-  setCurrentNav();
-  setupMobileMenu();
-  initCatalogPage();
-  initHomeCatalogLinks();
-  initHomeFeaturedSection();
+document.addEventListener("DOMContentLoaded", () => {
+  initApp();
 });
 
-async function loadPartials() {
-  const requests = partialTargets.map(loadPartial);
-  await Promise.all(requests);
+function initApp() {
+  highlightCurrentNavigation();
+  initCatalogPage();
+  initHomeFeaturedSection();
 }
 
-async function loadPartial({ selector, url }) {
-  const target = document.querySelector(selector);
+/* ========================================
+   NAVEGAÇÃO ATIVA
+======================================== */
+function highlightCurrentNavigation() {
+  let attempts = 0;
+  const maxAttempts = 40;
 
-  if (!target) {
-    return;
-  }
+  const timer = setInterval(() => {
+    attempts += 1;
 
-  try {
-    const urlWithCacheBust = buildNoCacheUrl(url);
+    const navLinks = document.querySelectorAll(
+      ".store-main-nav a, .store-mobile-nav a"
+    );
 
-    const response = await fetch(urlWithCacheBust, {
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error(`Não foi possível carregar ${url}`);
+    if (!navLinks.length && attempts < maxAttempts) {
+      return;
     }
 
-    target.innerHTML = await response.text();
-  } catch (error) {
-    console.warn("Falha ao carregar partial:", error);
-  }
-}
+    clearInterval(timer);
 
-function buildNoCacheUrl(url) {
-  const fullUrl = new URL(url, window.location.href);
-  fullUrl.searchParams.set("_v", Date.now().toString());
-  return fullUrl.toString();
-}
+    const currentFile = getCurrentPageFile();
 
-function setCurrentNav() {
-  const page = document.body.dataset.page;
-  const currentPage = page === "produto" ? "produtos" : page;
-  const navLinks = document.querySelectorAll("[data-nav]");
+    navLinks.forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      const linkFile = getFileFromHref(href);
 
-  navLinks.forEach((link) => {
-    link.classList.toggle("is-current", link.dataset.nav === currentPage);
-  });
-}
+      const isStorePage =
+        currentFile === "produtos.html" || currentFile === "produto.html";
 
-function setupMobileMenu() {
-  const menuToggle = document.getElementById("menuToggle");
-  const mainNav = document.getElementById("mainNav");
+      const isCurrent =
+        linkFile === currentFile ||
+        (isStorePage && linkFile === "produtos.html");
 
-  if (!menuToggle || !mainNav) {
-    return;
-  }
-
-  menuToggle.addEventListener("click", () => {
-    mainNav.classList.toggle("active");
-
-    const expanded = menuToggle.getAttribute("aria-expanded") === "true";
-    menuToggle.setAttribute("aria-expanded", String(!expanded));
-  });
-
-  const navLinks = mainNav.querySelectorAll("a");
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      if (window.innerWidth <= 860) {
-        mainNav.classList.remove("active");
-        menuToggle.setAttribute("aria-expanded", "false");
-      }
+      link.classList.toggle("is-current", Boolean(isCurrent));
     });
-  });
+  }, 120);
 }
 
+function getCurrentPageFile() {
+  const path = window.location.pathname;
+  const file = path.split("/").pop();
+  return file || "index.html";
+}
+
+function getFileFromHref(href) {
+  if (!href || href.startsWith("#")) return "";
+  const cleanHref = href.split("?")[0].split("#")[0];
+  return cleanHref.split("/").pop();
+}
+
+/* ========================================
+   CATÁLOGO / PRODUTOS.HTML
+======================================== */
 function initCatalogPage() {
   const catalogGrid =
     document.getElementById("catalogGrid") ||
     document.querySelector(".catalog-grid");
 
-  if (!catalogGrid) {
-    return;
-  }
+  if (!catalogGrid) return;
 
   const searchInput = document.getElementById("catalogSearch");
   const lineFilter = document.getElementById("lineFilter");
   const tempFilter = document.getElementById("tempFilter");
   const focusFilter = document.getElementById("focusFilter");
+  const sortFilter = document.getElementById("catalogSort");
   const tagButtons = Array.from(document.querySelectorAll(".filter-tag"));
-  const summaryText = document.querySelector(".catalog-summary p");
+  const summaryText =
+    document.querySelector(".store-catalog-summary-text p") ||
+    document.querySelector(".catalog-summary p");
 
-  const allProducts = Array.isArray(window.PRODUCTS_DATA) ? window.PRODUCTS_DATA : [];
-  const hasDynamicData = allProducts.length > 0;
+  const allProducts = Array.isArray(window.PRODUCTS_DATA)
+    ? window.PRODUCTS_DATA
+    : [];
 
   const initialState = getCatalogStateFromUrl();
   let activeTag = initialState.tag || "todos";
 
-  let emptyState = document.querySelector(".catalog-empty-state");
-
-  if (!emptyState) {
-    emptyState = document.createElement("div");
-    emptyState.className = "catalog-empty-state";
-    emptyState.style.display = "none";
-    emptyState.style.padding = "28px";
-    emptyState.style.border = "1px solid #eee7df";
-    emptyState.style.borderRadius = "24px";
-    emptyState.style.backgroundColor = "#fcfaf8";
-    emptyState.style.color = "#6b6b6b";
-    emptyState.style.lineHeight = "1.7";
-    emptyState.innerHTML = `
-      <strong style="display:block; margin-bottom:8px; color:#223126;">
-        Nenhum produto encontrado
-      </strong>
-      <span>Tente buscar por outro nome, linha ou filtro.</span>
-    `;
-
-    catalogGrid.insertAdjacentElement("afterend", emptyState);
-  }
+  const emptyState = ensureCatalogEmptyState(catalogGrid);
 
   if (searchInput && initialState.search) {
     searchInput.value = initialState.search;
@@ -135,39 +94,30 @@ function initCatalogPage() {
   setSelectByNormalizedValue(lineFilter, initialState.line);
   setSelectByNormalizedValue(tempFilter, initialState.temp);
   setSelectByNormalizedValue(focusFilter, initialState.focus);
+  setSelectByNormalizedValue(sortFilter, initialState.sort);
   activeTag = setActiveTagByValue(tagButtons, activeTag);
 
-  if (searchInput) {
-    searchInput.addEventListener("input", () => applyCatalogFilters());
-  }
+  searchInput?.addEventListener("input", applyCatalogFilters);
+  lineFilter?.addEventListener("change", applyCatalogFilters);
+  tempFilter?.addEventListener("change", applyCatalogFilters);
+  focusFilter?.addEventListener("change", applyCatalogFilters);
+  sortFilter?.addEventListener("change", applyCatalogFilters);
 
-  if (lineFilter) {
-    lineFilter.addEventListener("change", () => applyCatalogFilters());
-  }
+  tagButtons.forEach((button) => {
+    button.setAttribute("role", "button");
+    button.setAttribute("tabindex", "0");
 
-  if (tempFilter) {
-    tempFilter.addEventListener("change", () => applyCatalogFilters());
-  }
-
-  if (focusFilter) {
-    focusFilter.addEventListener("change", () => applyCatalogFilters());
-  }
-
-  tagButtons.forEach((tagButton) => {
-    tagButton.setAttribute("role", "button");
-    tagButton.setAttribute("tabindex", "0");
-
-    tagButton.addEventListener("click", () => {
-      tagButtons.forEach((button) => button.classList.remove("active"));
-      tagButton.classList.add("active");
-      activeTag = normalizeText(tagButton.textContent);
+    button.addEventListener("click", () => {
+      tagButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      activeTag = normalizeText(button.textContent);
       applyCatalogFilters();
     });
 
-    tagButton.addEventListener("keydown", (event) => {
+    button.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        tagButton.click();
+        button.click();
       }
     });
   });
@@ -179,54 +129,40 @@ function initCatalogPage() {
     const rawLineValue = lineFilter ? lineFilter.value : "Todas";
     const rawTempValue = tempFilter ? tempFilter.value : "Todas";
     const rawFocusValue = focusFilter ? focusFilter.value : "Todos";
+    const rawSortValue = sortFilter ? sortFilter.value : "Destaques";
 
     const normalizedFilters = {
       searchTerm: normalizeText(rawSearchTerm),
       selectedLine: normalizeText(rawLineValue),
       selectedTemp: normalizeText(rawTempValue),
       selectedFocus: normalizeText(rawFocusValue),
+      selectedSort: normalizeText(rawSortValue),
       activeTag
     };
 
-    let totalProducts = 0;
-    let visibleCount = 0;
+    let filteredProducts = allProducts.filter((product) =>
+      productMatchesCatalogFilters(product, normalizedFilters)
+    );
 
-    if (hasDynamicData) {
-      const filteredProducts = allProducts.filter((product) =>
-        productMatchesCatalogFilters(product, normalizedFilters)
-      );
+    filteredProducts = sortCatalogProducts(
+      filteredProducts,
+      normalizedFilters.selectedSort
+    );
 
-      totalProducts = allProducts.length;
-      visibleCount = filteredProducts.length;
+    renderCatalogCards(catalogGrid, filteredProducts);
 
-      renderCatalogCards(catalogGrid, filteredProducts);
-    } else {
-      const cards = Array.from(catalogGrid.querySelectorAll(".catalog-card"));
-      totalProducts = cards.length;
+    const visibleCount = filteredProducts.length;
+    const totalProducts = allProducts.length;
 
-      cards.forEach((card) => {
-        const cardData = getCatalogCardData(card);
-        const shouldShow = cardMatchesCatalogFilters(cardData, normalizedFilters);
-
-        card.style.display = shouldShow ? "" : "none";
-
-        if (shouldShow) {
-          visibleCount += 1;
-        }
-      });
-    }
-
-    if (summaryText) {
-      updateCatalogSummary(summaryText, {
-        totalProducts,
-        visibleCount,
-        rawSearchTerm,
-        selectedLine: normalizedFilters.selectedLine,
-        selectedTemp: normalizedFilters.selectedTemp,
-        selectedFocus: normalizedFilters.selectedFocus,
-        activeTag
-      });
-    }
+    updateCatalogSummary(summaryText, {
+      totalProducts,
+      visibleCount,
+      rawSearchTerm,
+      selectedLine: normalizedFilters.selectedLine,
+      selectedTemp: normalizedFilters.selectedTemp,
+      selectedFocus: normalizedFilters.selectedFocus,
+      activeTag
+    });
 
     emptyState.style.display = visibleCount === 0 ? "block" : "none";
     catalogGrid.style.display = visibleCount === 0 ? "none" : "grid";
@@ -237,10 +173,28 @@ function initCatalogPage() {
         line: rawLineValue,
         temp: rawTempValue,
         focus: rawFocusValue,
+        sort: rawSortValue,
         tag: activeTag
       });
     }
   }
+}
+
+function ensureCatalogEmptyState(catalogGrid) {
+  let emptyState = document.querySelector(".catalog-empty-state");
+
+  if (emptyState) return emptyState;
+
+  emptyState = document.createElement("div");
+  emptyState.className = "catalog-empty-state";
+  emptyState.style.display = "none";
+  emptyState.innerHTML = `
+    <strong>Nenhum produto encontrado</strong>
+    <span>Tente buscar por outro nome, linha ou filtro.</span>
+  `;
+
+  catalogGrid.insertAdjacentElement("afterend", emptyState);
+  return emptyState;
 }
 
 function productMatchesCatalogFilters(product, filters) {
@@ -280,64 +234,42 @@ function productMatchesCatalogFilters(product, filters) {
     description: normalizeText(product.summary || "")
   });
 
-  return (
-    matchesSearch &&
-    matchesLine &&
-    matchesTemp &&
-    matchesFocus &&
-    matchesTag
-  );
+  return matchesSearch && matchesLine && matchesTemp && matchesFocus && matchesTag;
 }
 
-function getCatalogCardData(card) {
-  const title = normalizeText(getText(card, ".catalog-title"));
-  const description = normalizeText(getText(card, ".catalog-description"));
-  const line = normalizeText(getText(card, ".catalog-badge"));
-  const category = normalizeText(getText(card, ".catalog-code"));
-  const status = normalizeText(getText(card, ".product-status"));
-  const specs = normalizeText(
-    Array.from(card.querySelectorAll(".catalog-specs span"))
-      .map((item) => item.textContent)
-      .join(" ")
-  );
+function sortCatalogProducts(products, sortKey) {
+  const cloned = [...products];
 
-  return {
-    title,
-    description,
-    line,
-    category,
-    status,
-    specs,
-    format: specs,
-    searchableText: `${title} ${description} ${line} ${category} ${status} ${specs}`.trim()
-  };
+  if (sortKey === "menor preco") {
+    return cloned.sort((a, b) => getProductPriceValue(a) - getProductPriceValue(b));
+  }
+
+  if (sortKey === "maior preco") {
+    return cloned.sort((a, b) => getProductPriceValue(b) - getProductPriceValue(a));
+  }
+
+  if (sortKey === "novidades") {
+    return cloned.reverse();
+  }
+
+  return cloned.sort((a, b) => getCatalogProductScore(b) - getCatalogProductScore(a));
 }
 
-function cardMatchesCatalogFilters(cardData, filters) {
-  const matchesSearch =
-    !filters.searchTerm || cardData.searchableText.includes(filters.searchTerm);
+function getCatalogProductScore(product) {
+  const text = getProductSearchableText(product);
+  let score = 0;
 
-  const matchesLine =
-    filters.selectedLine === "todas" || cardData.line.includes(filters.selectedLine);
+  if (normalizeText(product.status).includes("destaque")) score += 8;
+  if (normalizeText(product.format).includes("premium")) score += 6;
+  if (normalizeText(product.line).includes("processados")) score += 5;
+  if (normalizeText(product.line).includes("temperados")) score += 4;
+  if (normalizeText(product.line).includes("in natura")) score += 3;
+  if (text.includes("bacon")) score += 3;
+  if (text.includes("costela")) score += 3;
+  if (text.includes("linguica")) score += 2;
+  if (text.includes("defumado")) score += 2;
 
-  const matchesTemp =
-    filters.selectedTemp === "todas" ||
-    cardData.status.includes(filters.selectedTemp) ||
-    cardData.specs.includes(filters.selectedTemp);
-
-  const matchesFocus =
-    filters.selectedFocus === "todos" ||
-    cardData.specs.includes(filters.selectedFocus);
-
-  const matchesTag = checkTagMatch(filters.activeTag, cardData);
-
-  return (
-    matchesSearch &&
-    matchesLine &&
-    matchesTemp &&
-    matchesFocus &&
-    matchesTag
-  );
+  return score;
 }
 
 function renderCatalogCards(catalogGrid, products) {
@@ -349,7 +281,61 @@ function renderCatalogCards(catalogGrid, products) {
   catalogGrid.innerHTML = products.map(createCatalogCard).join("");
 }
 
+function createCatalogCard(product) {
+  const productName = escapeHTML(product.name || "Produto");
+  const productSlug = encodeURIComponent(product.slug || "");
+  const productLine = escapeHTML(product.line || "Linha");
+  const productCategory = escapeHTML(product.category || "Categoria");
+  const productStatus = escapeHTML(product.status || "Catálogo");
+  const productSummary = escapeHTML(product.summary || "");
+  const productImage = escapeHTML(product.image || "");
+  const productSpecs = Array.isArray(product.specs) ? product.specs : [];
+
+  const oldPrice = getProductOldPriceLabel(product);
+  const currentPrice = getProductCurrentPriceLabel(product);
+  const installment = getProductInstallmentLabel(product);
+
+  return `
+    <article class="product-card shop-product-card catalog-product-card">
+      <div class="product-card-image has-photo">
+        <img src="${productImage}" alt="${productName}" loading="lazy" />
+        <span class="product-badge">${productLine}</span>
+      </div>
+
+      <div class="product-card-body">
+        <div class="product-card-top">
+          <span class="product-code">${productCategory}</span>
+          <span class="product-status">${productStatus}</span>
+        </div>
+
+        <h3>${productName}</h3>
+        <p>${productSummary}</p>
+
+        <div class="shop-card-price">
+          <small>${oldPrice}</small>
+          <strong>${currentPrice}</strong>
+          <span>${installment}</span>
+        </div>
+
+        <div class="product-meta">
+          ${productSpecs
+            .slice(0, 3)
+            .map((spec) => `<span>${escapeHTML(spec)}</span>`)
+            .join("")}
+        </div>
+
+        <div class="product-actions">
+          <a href="produto.html?slug=${productSlug}" class="product-btn-primary">Ver produto</a>
+          <a href="${buildWhatsAppProductUrl(product)}" target="_blank" rel="noopener noreferrer" class="product-btn-secondary">Pedir</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 function updateCatalogSummary(summaryText, filters) {
+  if (!summaryText) return;
+
   const {
     totalProducts,
     visibleCount,
@@ -362,21 +348,10 @@ function updateCatalogSummary(summaryText, filters) {
 
   const activeFilters = [];
 
-  if (selectedLine !== "todas") {
-    activeFilters.push(`linha: ${selectedLine}`);
-  }
-
-  if (selectedTemp !== "todas") {
-    activeFilters.push(`conservação: ${selectedTemp}`);
-  }
-
-  if (selectedFocus !== "todos") {
-    activeFilters.push(`formato: ${selectedFocus}`);
-  }
-
-  if (activeTag !== "todos") {
-    activeFilters.push(`tag: ${activeTag}`);
-  }
+  if (selectedLine !== "todas") activeFilters.push(`linha: ${selectedLine}`);
+  if (selectedTemp !== "todas") activeFilters.push(`conservação: ${selectedTemp}`);
+  if (selectedFocus !== "todos") activeFilters.push(`formato: ${selectedFocus}`);
+  if (activeTag !== "todos") activeFilters.push(`tag: ${activeTag}`);
 
   if (rawSearchTerm) {
     summaryText.innerHTML = `<strong>${visibleCount} produto(s)</strong> encontrado(s) para “${escapeHTML(rawSearchTerm)}”.`;
@@ -388,118 +363,36 @@ function updateCatalogSummary(summaryText, filters) {
     return;
   }
 
-  summaryText.innerHTML = `<strong>${totalProducts} produtos</strong> cadastrados nesta primeira vitrine.`;
+  summaryText.innerHTML = `<strong>${totalProducts} produtos</strong> disponíveis nesta vitrine.`;
 }
 
-function initHomeCatalogLinks() {
-  const heroPrimaryButton = document.querySelector(".hero .btn-primary");
-  const categoriesMainLink = document.querySelector(".categories-section .section-link");
-  const homeCategories = Array.from(document.querySelectorAll(".categories-section .category-card"));
-  const homeProductCards = Array.from(document.querySelectorAll(".featured-products-section .product-card"));
-
-  if (heroPrimaryButton && heroPrimaryButton.getAttribute("href") === "produtos.html") {
-    heroPrimaryButton.setAttribute("href", buildCatalogUrl());
-  }
-
-  if (categoriesMainLink && categoriesMainLink.getAttribute("href") === "produtos.html") {
-    categoriesMainLink.setAttribute("href", buildCatalogUrl());
-  }
-
-  homeCategories.forEach((card) => {
-    const title = normalizeText(getText(card, "h3"));
-    const button = card.querySelector(".category-button");
-
-    if (!button) {
-      return;
-    }
-
-    if (title === "temperados") {
-      button.setAttribute("href", buildCatalogUrl({ line: "Temperados" }));
-      return;
-    }
-
-    if (title === "processados") {
-      button.setAttribute("href", buildCatalogUrl({ line: "Processados" }));
-      return;
-    }
-
-    if (title === "in natura") {
-      button.setAttribute("href", buildCatalogUrl({ line: "In Natura" }));
-      return;
-    }
-
-    if (title.includes("receitas")) {
-      button.setAttribute("href", buildCatalogUrl({ tag: "destaques" }));
-    }
-  });
-
-  homeProductCards.forEach((card) => {
-    const badge = normalizeText(getText(card, ".product-badge"));
-    const title = normalizeText(getText(card, "h3"));
-    const metaText = normalizeText(
-      Array.from(card.querySelectorAll(".product-meta span"))
-        .map((item) => item.textContent)
-        .join(" ")
-    );
-
-    const secondaryButton = card.querySelector(".product-btn-secondary");
-
-    if (!secondaryButton) {
-      return;
-    }
-
-    if (badge === "processados") {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ line: "Processados" }));
-      return;
-    }
-
-    if (badge === "temperados") {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ line: "Temperados" }));
-      return;
-    }
-
-    if (badge === "in natura") {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ line: "In Natura" }));
-      return;
-    }
-
-    if (metaText.includes("bacon") || title.includes("bacon")) {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ tag: "bacon" }));
-      return;
-    }
-
-    if (metaText.includes("costela") || title.includes("costela")) {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ tag: "costela" }));
-      return;
-    }
-
-    if (metaText.includes("linguica") || title.includes("linguica")) {
-      secondaryButton.setAttribute("href", buildCatalogUrl({ tag: "linguicas" }));
-    }
-  });
-}
-
+/* ========================================
+   HOME / DESTAQUES
+======================================== */
 function initHomeFeaturedSection() {
-  const homeGrid = document.getElementById("homeFeaturedGrid");
-  const homeSection = document.querySelector(".featured-products-section");
+  const homeSection =
+    document.querySelector(".featured-shop-products") ||
+    document.querySelector(".featured-products-section");
 
-  if (!homeGrid || !homeSection) {
-    return;
-  }
+  const homeGrid =
+    document.getElementById("homeFeaturedGrid") ||
+    homeSection?.querySelector(".featured-products-grid");
 
-  const allProducts = Array.isArray(window.PRODUCTS_DATA) ? window.PRODUCTS_DATA : [];
-  if (!allProducts.length) {
-    return;
-  }
+  if (!homeSection || !homeGrid) return;
 
-  const summaryText =
-    document.getElementById("homeFeaturedSummary") ||
-    homeSection.querySelector(".catalog-summary p");
+  const allProducts = Array.isArray(window.PRODUCTS_DATA)
+    ? window.PRODUCTS_DATA
+    : [];
+
+  if (!allProducts.length) return;
 
   const tagButtons = Array.from(homeSection.querySelectorAll(".product-tag"));
   let activeFilter = "destaques";
 
-  const activeButton = tagButtons.find((button) => button.classList.contains("active"));
+  const activeButton = tagButtons.find((button) =>
+    button.classList.contains("active")
+  );
+
   if (activeButton) {
     activeFilter = getHomeFilterValue(activeButton);
   }
@@ -526,24 +419,16 @@ function initHomeFeaturedSection() {
   renderHomeProducts(activeFilter);
 
   function renderHomeProducts(filterKey) {
-    const visibleProducts = getHomeProductsByFilter(filterKey, allProducts).slice(0, 3);
+    const visibleProducts = getHomeProductsByFilter(filterKey, allProducts).slice(0, 4);
 
     homeGrid.innerHTML = visibleProducts.length
       ? visibleProducts.map(createHomeFeaturedCard).join("")
       : `
-        <div class="catalog-empty-state" style="padding:28px; border:1px solid #eee7df; border-radius:24px; background:#fcfaf8;">
-          <strong style="display:block; margin-bottom:8px; color:#223126;">Nenhum produto encontrado</strong>
-          <span>Tente trocar o filtro da vitrine da home.</span>
+        <div class="catalog-empty-state">
+          <strong>Nenhum produto encontrado</strong>
+          <span>Tente trocar o filtro da vitrine.</span>
         </div>
       `;
-
-    if (summaryText) {
-      if (filterKey === "destaques") {
-        summaryText.innerHTML = `<strong>${visibleProducts.length} produto(s)</strong> selecionado(s) para abrir a vitrine principal da home.`;
-      } else {
-        summaryText.innerHTML = `<strong>${visibleProducts.length} produto(s)</strong> exibido(s) da linha ${escapeHTML(filterKey)}.`;
-      }
-    }
   }
 }
 
@@ -562,80 +447,15 @@ function getHomeProductsByFilter(filterKey, products) {
     return products.filter((product) => normalizeText(product.line).includes("in natura"));
   }
 
+  if (normalizedFilter === "ofertas") {
+    return [...products].sort((a, b) => getCatalogProductScore(b) - getCatalogProductScore(a));
+  }
+
   return getCuratedHomeProducts(products);
 }
 
 function getCuratedHomeProducts(products) {
-  const sortedProducts = [...products].sort((a, b) => getHomeProductScore(b) - getHomeProductScore(a));
-  return sortedProducts.slice(0, 3);
-}
-
-function getHomeProductScore(product) {
-  const text = getProductSearchableText(product);
-  let score = 0;
-
-  if (normalizeText(product.line).includes("temperados")) score += 7;
-  if (normalizeText(product.line).includes("processados")) score += 5;
-  if (normalizeText(product.line).includes("in natura")) score += 4;
-
-  if (text.includes("destaque")) score += 8;
-  if (text.includes("premium")) score += 6;
-  if (text.includes("defumado")) score += 4;
-  if (text.includes("bacon")) score += 3;
-  if (text.includes("costela")) score += 3;
-  if (text.includes("picanha")) score += 3;
-  if (text.includes("linguica")) score += 2;
-
-  if (product.image) score += 1;
-
-  return score;
-}
-
-function createCatalogCard(product) {
-  const productName = escapeHTML(product.name || "Produto");
-  const productSlug = encodeURIComponent(product.slug || "");
-  const productLine = escapeHTML(product.line || "Linha");
-  const productCategory = escapeHTML(product.category || "Categoria");
-  const productStatus = escapeHTML(product.status || "Catálogo");
-  const productSummary = escapeHTML(product.summary || "");
-  const productImage = escapeHTML(product.image || "");
-  const productSpecs = Array.isArray(product.specs) ? product.specs : [];
-
-  const isFeatured =
-    normalizeText(product.status || "") === "destaque" ||
-    normalizeText(product.format || "") === "destaque";
-
-  return `
-    <article class="catalog-card${isFeatured ? " catalog-card-featured" : ""}">
-      <div class="catalog-card-image has-photo">
-        <img src="${productImage}" alt="${productName}" loading="lazy" />
-        <span class="catalog-badge">${productLine}</span>
-      </div>
-
-      <div class="catalog-card-body">
-        <div class="catalog-card-top">
-          <span class="catalog-code">${productCategory}</span>
-          <span class="product-status">${productStatus}</span>
-        </div>
-
-        <h3 class="catalog-title">${productName}</h3>
-
-        <p class="catalog-description">${productSummary}</p>
-
-        <div class="catalog-specs">
-          ${productSpecs
-            .slice(0, 3)
-            .map((spec) => `<span>${escapeHTML(spec)}</span>`)
-            .join("")}
-        </div>
-
-        <div class="catalog-actions">
-          <a href="produto.html?slug=${productSlug}" class="catalog-cta-primary">Ver produto</a>
-          <a href="produto.html?slug=${productSlug}" class="catalog-cta-secondary">Solicitar cotação</a>
-        </div>
-      </div>
-    </article>
-  `;
+  return [...products].sort((a, b) => getCatalogProductScore(b) - getCatalogProductScore(a));
 }
 
 function createHomeFeaturedCard(product) {
@@ -648,8 +468,12 @@ function createHomeFeaturedCard(product) {
   const productImage = escapeHTML(product.image || "");
   const productSpecs = Array.isArray(product.specs) ? product.specs : [];
 
+  const oldPrice = getProductOldPriceLabel(product);
+  const currentPrice = getProductCurrentPriceLabel(product);
+  const installment = getProductInstallmentLabel(product);
+
   return `
-    <article class="product-card">
+    <article class="product-card shop-product-card">
       <div class="product-card-image has-photo">
         <img src="${productImage}" alt="${productName}" loading="lazy" />
         <span class="product-badge">${productLine}</span>
@@ -664,6 +488,12 @@ function createHomeFeaturedCard(product) {
         <h3>${productName}</h3>
         <p>${productSummary}</p>
 
+        <div class="shop-card-price">
+          <small>${oldPrice}</small>
+          <strong>${currentPrice}</strong>
+          <span>${installment}</span>
+        </div>
+
         <div class="product-meta">
           ${productSpecs
             .slice(0, 3)
@@ -672,30 +502,12 @@ function createHomeFeaturedCard(product) {
         </div>
 
         <div class="product-actions">
-          <a href="produto.html?slug=${productSlug}" class="product-btn-primary">Ver detalhes</a>
-          <a href="${buildCatalogUrl({ line: product.line })}" class="product-btn-secondary">Ver catálogo</a>
+          <a href="produto.html?slug=${productSlug}" class="product-btn-primary">Comprar</a>
+          <a href="${buildCatalogUrl({ line: product.line })}" class="product-btn-secondary">Ver loja</a>
         </div>
       </div>
     </article>
   `;
-}
-
-function getProductSearchableText(product) {
-  return normalizeText(
-    [
-      product.name,
-      product.summary,
-      product.description,
-      product.line,
-      product.category,
-      product.status,
-      product.conservation,
-      product.format,
-      ...(product.specs || [])
-    ]
-      .filter(Boolean)
-      .join(" ")
-  );
 }
 
 function getHomeFilterValue(button) {
@@ -705,6 +517,9 @@ function getHomeFilterValue(button) {
   );
 }
 
+/* ========================================
+   URL / FILTROS
+======================================== */
 function getCatalogStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
 
@@ -713,14 +528,13 @@ function getCatalogStateFromUrl() {
     line: params.get("line") || "",
     temp: params.get("temp") || "",
     focus: params.get("focus") || "",
+    sort: params.get("sort") || "",
     tag: normalizeText(params.get("tag") || "")
   };
 }
 
 function setSelectByNormalizedValue(selectElement, value) {
-  if (!selectElement || !value) {
-    return;
-  }
+  if (!selectElement || !value) return;
 
   const match = Array.from(selectElement.options).find(
     (option) => normalizeText(option.value) === normalizeText(value)
@@ -753,7 +567,7 @@ function setActiveTagByValue(tagButtons, value) {
 function syncCatalogUrl(filters) {
   const queryString = buildCatalogQueryString(filters);
   const nextUrl = queryString ? `produtos.html?${queryString}` : "produtos.html";
-  const currentFile = window.location.pathname.split("/").pop() || "";
+  const currentFile = getCurrentPageFile();
   const currentUrl = `${currentFile}${window.location.search}`;
 
   if (currentFile === "produtos.html" && currentUrl !== nextUrl) {
@@ -773,44 +587,106 @@ function buildCatalogQueryString(filters = {}) {
   const line = String(filters.line || "").trim();
   const temp = String(filters.temp || "").trim();
   const focus = String(filters.focus || "").trim();
+  const sort = String(filters.sort || "").trim();
   const tag = normalizeText(filters.tag || "");
 
-  if (search) {
-    params.set("q", search);
-  }
-
-  if (line && normalizeText(line) !== "todas") {
-    params.set("line", line);
-  }
-
-  if (temp && normalizeText(temp) !== "todas") {
-    params.set("temp", temp);
-  }
-
-  if (focus && normalizeText(focus) !== "todos") {
-    params.set("focus", focus);
-  }
-
-  if (tag && tag !== "todos") {
-    params.set("tag", tag);
-  }
+  if (search) params.set("q", search);
+  if (line && normalizeText(line) !== "todas") params.set("line", line);
+  if (temp && normalizeText(temp) !== "todas") params.set("temp", temp);
+  if (focus && normalizeText(focus) !== "todos") params.set("focus", focus);
+  if (sort && normalizeText(sort) !== "destaques") params.set("sort", sort);
+  if (tag && tag !== "todos") params.set("tag", tag);
 
   return params.toString();
 }
 
-function getText(element, selector) {
-  const target = element.querySelector(selector);
-  return target ? target.textContent.trim() : "";
+/* ========================================
+   PRODUTOS / PREÇO / WHATSAPP
+======================================== */
+function getProductSearchableText(product) {
+  return normalizeText(
+    [
+      product.name,
+      product.summary,
+      product.description,
+      product.line,
+      product.category,
+      product.status,
+      product.conservation,
+      product.format,
+      ...(product.specs || [])
+    ]
+      .filter(Boolean)
+      .join(" ")
+  );
 }
 
-function normalizeText(text) {
-  return String(text || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
+function getProductPriceValue(product) {
+  const candidate =
+    product.price ??
+    product.currentPrice ??
+    product.salePrice ??
+    null;
+
+  const parsed = Number(String(candidate).replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
 }
 
+function getProductCurrentPriceLabel(product) {
+  const price =
+    product.currentPrice ??
+    product.salePrice ??
+    product.price ??
+    null;
+
+  if (price === null || price === undefined || price === "") {
+    return "Solicitar valor";
+  }
+
+  return formatCurrency(price);
+}
+
+function getProductOldPriceLabel(product) {
+  const oldPrice = product.oldPrice ?? product.comparePrice ?? null;
+
+  if (oldPrice === null || oldPrice === undefined || oldPrice === "") {
+    return "Valor sob consulta";
+  }
+
+  return formatCurrency(oldPrice);
+}
+
+function getProductInstallmentLabel(product) {
+  if (product.installmentText) return product.installmentText;
+  if (product.installments) return String(product.installments);
+  if (product.price || product.currentPrice || product.salePrice) {
+    return "Consulte condições de pagamento";
+  }
+  return "Atendimento comercial rápido";
+}
+
+function buildWhatsAppProductUrl(product) {
+  const baseUrl = "https://wa.me/5531980392433";
+  const text = `Olá! Tenho interesse no produto ${product.name || "Ciacarne"}. Pode me passar mais informações?`;
+  return `${baseUrl}?text=${encodeURIComponent(text)}`;
+}
+
+function formatCurrency(value) {
+  const numericValue = Number(String(value).replace(",", "."));
+
+  if (!Number.isFinite(numericValue)) {
+    return String(value);
+  }
+
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }).format(numericValue);
+}
+
+/* ========================================
+   MATCH / HELPERS
+======================================== */
 function checkTagMatch(activeTag, data) {
   if (!activeTag || activeTag === "todos") {
     return true;
@@ -835,19 +711,11 @@ function checkTagMatch(activeTag, data) {
     return line.includes(activeTag);
   }
 
-  if (activeTag === "bacon") {
-    return searchableText.includes("bacon");
-  }
+  if (activeTag === "bacon") return searchableText.includes("bacon");
+  if (activeTag === "costela") return searchableText.includes("costela");
+  if (activeTag === "linguicas") return searchableText.includes("linguica");
 
-  if (activeTag === "costela") {
-    return searchableText.includes("costela");
-  }
-
-  if (activeTag === "linguicas") {
-    return searchableText.includes("linguica");
-  }
-
-  if (activeTag === "destaques") {
+  if (activeTag === "destaques" || activeTag === "mais vendidos") {
     return (
       status.includes("destaque") ||
       format.includes("premium") ||
@@ -865,6 +733,14 @@ function checkTagMatch(activeTag, data) {
     specs.includes(activeTag) ||
     searchableText.includes(activeTag)
   );
+}
+
+function normalizeText(text) {
+  return String(text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 
 function escapeHTML(value) {

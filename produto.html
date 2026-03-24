@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Produto | Ciacarne</title>
+  <meta
+    name="description"
+    content="Produto Ciacarne com apresentação comercial, imagens, especificações, informações de compra e atendimento rápido pelo WhatsApp."
+  />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,83 +30,154 @@
   <div id="site-header"></div>
 
   <main>
-    <section class="page-hero product-page-hero">
+    <section class="product-store-hero">
       <div class="container">
-        <div class="breadcrumb" id="productBreadcrumb">
+        <div class="breadcrumb product-store-breadcrumb" id="productBreadcrumb">
           <a href="index.html">Home</a>
           <span>/</span>
-          <a href="produtos.html">Produtos</a>
+          <a href="produtos.html">Loja</a>
           <span>/</span>
           <span id="breadcrumbProductName">Produto</span>
         </div>
-
-        <div class="page-hero-content">
-          <span class="section-kicker">Página de produto</span>
-          <h1 id="productHeroTitle">Produto Ciacarne</h1>
-          <p id="productHeroText">
-            Página dinâmica de produto com foco em imagem real, clareza técnica e CTA comercial.
-          </p>
-        </div>
       </div>
     </section>
 
-    <section class="product-detail-section">
+    <section class="product-store-section">
       <div class="container">
-        <div class="product-detail-grid">
-          <div class="product-gallery">
-            <div class="product-gallery-main has-product-photo">
-              <img
-                id="productMainImage"
-                src="assets/img/produtos/processados/bacon-em-cubos.png"
-                alt="Produto Ciacarne"
-              />
+        <div class="product-store-grid">
+          <div class="product-store-gallery-wrap">
+            <div class="product-store-gallery-box">
+              <div class="product-gallery product-store-gallery">
+                <div class="product-gallery-main product-store-gallery-main has-product-photo">
+                  <img
+                    id="productMainImage"
+                    src="assets/img/produtos/processados/bacon-em-cubos.png"
+                    alt="Produto Ciacarne"
+                  />
+                </div>
+
+                <div class="product-gallery-thumbs product-store-thumbs" id="productGalleryThumbs"></div>
+              </div>
             </div>
 
-            <div class="product-gallery-thumbs" id="productGalleryThumbs"></div>
+            <div class="product-store-benefits">
+              <div class="product-store-benefit">
+                <i class="fa-solid fa-shield-heart"></i>
+                <div>
+                  <strong>Qualidade Ciacarne</strong>
+                  <span>Apresentação mais forte para vitrine e venda.</span>
+                </div>
+              </div>
+
+              <div class="product-store-benefit">
+                <i class="fa-brands fa-whatsapp"></i>
+                <div>
+                  <strong>Atendimento rápido</strong>
+                  <span>Solicite orçamento e tire dúvidas pelo WhatsApp.</span>
+                </div>
+              </div>
+
+              <div class="product-store-benefit">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <div>
+                  <strong>Compra consultiva</strong>
+                  <span>Ideal para catálogo, revenda e operação comercial.</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="product-detail-card">
-            <div class="product-detail-badges" id="productBadges"></div>
+          <div class="product-store-buybox">
+            <div class="product-detail-badges product-store-badges" id="productBadges"></div>
 
-            <h2 class="product-detail-title" id="productTitle">Produto Ciacarne</h2>
-            <p class="product-detail-code" id="productCode">
+            <h1 class="product-store-title" id="productTitle">Produto Ciacarne</h1>
+
+            <div class="product-store-rating">
+              <div class="product-store-stars">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <span>Produto em destaque da loja</span>
+            </div>
+
+            <p class="product-detail-code product-store-code" id="productCode">
               Código do produto: inserir código real
             </p>
 
-            <p class="product-detail-description" id="productDescription">
+            <p class="product-detail-description product-store-description" id="productDescription">
               Descrição do produto.
             </p>
 
-            <div class="product-quick-specs" id="productQuickSpecs"></div>
+            <div class="product-store-price-card">
+              <div class="product-store-price-top">
+                <span class="product-store-old-price">Preço promocional sob consulta</span>
+                <strong class="product-store-price">Solicite valor</strong>
+                <small class="product-store-installment">Condição comercial e disponibilidade no atendimento</small>
+              </div>
 
-            <div class="product-price-note">
-              <strong>Modelo de apresentação:</strong>
-              <span id="productSummary">
-                Produto ideal para catálogo, vitrine e relacionamento comercial.
-              </span>
+              <div class="product-price-note product-store-note">
+                <strong>Resumo comercial:</strong>
+                <span id="productSummary">
+                  Produto ideal para catálogo, vitrine e relacionamento comercial.
+                </span>
+              </div>
             </div>
 
-            <div class="product-detail-actions">
-              <a href="#" class="btn-primary">Solicitar orçamento</a>
-              <a href="#" class="btn-secondary">Falar no WhatsApp</a>
+            <div class="product-quick-specs product-store-specs" id="productQuickSpecs"></div>
+
+            <div class="product-store-cta-group">
+              <a
+                href="https://wa.me/5531980392433"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary product-store-main-cta"
+              >
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Comprar pelo WhatsApp</span>
+              </a>
+
+              <a href="produtos.html" class="btn-secondary product-store-secondary-cta">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar para a loja</span>
+              </a>
             </div>
 
-            <div class="product-detail-meta-grid" id="productMetaGrid"></div>
+            <div class="product-store-service-list">
+              <div class="product-store-service-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Produto com forte apelo visual para vitrine</span>
+              </div>
+
+              <div class="product-store-service-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Atendimento rápido com suporte comercial</span>
+              </div>
+
+              <div class="product-store-service-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Ideal para catálogo, campanhas e relacionamento</span>
+              </div>
+            </div>
+
+            <div class="product-detail-meta-grid product-store-meta-grid" id="productMetaGrid"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="product-content-section">
+    <section class="product-content-section product-store-content-section">
       <div class="container">
-        <div class="product-content-grid">
-          <div class="content-panel">
+        <div class="product-content-grid product-store-content-grid">
+          <div class="content-panel product-store-panel">
             <h2>Descrição do produto</h2>
             <p class="panel-text" id="productPanelText">
               Descrição detalhada do produto.
             </p>
 
-            <div class="usage-list">
+            <div class="usage-list product-store-usage-list">
               <div class="usage-item">
                 <strong>Uso comercial</strong>
                 <span id="usageCommercial">
@@ -126,24 +201,24 @@
             </div>
           </div>
 
-          <div class="content-panel">
+          <div class="content-panel product-store-panel">
             <h2>Dados comerciais</h2>
             <div class="info-list" id="productInfoList"></div>
           </div>
         </div>
 
-        <div class="product-content-grid product-content-grid-bottom">
-          <div class="content-panel">
+        <div class="product-content-grid product-content-grid-bottom product-store-content-grid">
+          <div class="content-panel product-store-panel">
             <h2>Informações adicionais</h2>
 
-            <div class="nutrition-grid" id="productAdditionalInfo"></div>
+            <div class="nutrition-grid product-store-info-cards" id="productAdditionalInfo"></div>
 
             <p class="panel-note">
               Esses campos já ficam preparados para receber os dados reais do produto quando você quiser completar.
             </p>
           </div>
 
-          <div class="content-panel">
+          <div class="content-panel product-store-panel">
             <h2>Produtos relacionados</h2>
             <div class="usage-list" id="relatedSimpleList"></div>
           </div>
@@ -151,14 +226,14 @@
       </div>
     </section>
 
-    <section class="featured-products-section related-products-section">
+    <section class="featured-products-section related-products-section product-store-related">
       <div class="container">
         <div class="section-header">
           <div class="section-header-text">
             <span class="section-kicker">Relacionados</span>
             <h2 id="relatedSectionTitle">Outros produtos da linha</h2>
             <p>
-              Esse bloco ajuda a aumentar a navegação, o valor percebido e a profundidade da vitrine.
+              Continue explorando a loja com produtos da mesma linha e mais potencial comercial.
             </p>
           </div>
 
@@ -169,21 +244,33 @@
       </div>
     </section>
 
-    <section class="cta-banner" id="contato">
+    <section class="store-bottom-cta product-store-final-cta" id="contato">
       <div class="container">
-        <div class="cta-banner-content">
+        <div class="cta-banner-content store-bottom-cta-content">
           <div class="cta-banner-text">
-            <span class="section-kicker section-kicker-light">Contato comercial</span>
-            <h2>Uma página de produto mais clara ajuda a vender melhor.</h2>
+            <span class="section-kicker section-kicker-light">Atendimento comercial</span>
+            <h2>Gostou deste produto? Fale com a equipe e avance na compra.</h2>
             <p>
-              Aqui o cliente já enxerga como o produto pode ganhar mais valor, melhor leitura
-              e uma navegação muito mais profissional.
+              Use o WhatsApp para consultar disponibilidade, condições e acelerar o pedido.
             </p>
           </div>
 
           <div class="cta-banner-actions">
-            <a href="#" class="btn-primary btn-primary-light">Solicitar proposta</a>
-            <a href="#" class="btn-outline-light">Falar no WhatsApp</a>
+            <a
+              href="https://wa.me/5531980392433"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary btn-primary-light"
+            >
+              Solicitar proposta
+            </a>
+
+            <a
+              href="produtos.html"
+              class="btn-outline-light"
+            >
+              Continuar comprando
+            </a>
           </div>
         </div>
       </div>
@@ -194,6 +281,7 @@
 
   <script src="assets/js/products-data.js"></script>
   <script src="assets/js/load-partials.js"></script>
+  <script src="assets/js/store-header.js"></script>
   <script src="assets/js/script.js"></script>
 
   <script>
@@ -216,12 +304,6 @@
         document.title = `${product.name} | Ciacarne`;
 
         setText("#breadcrumbProductName", product.name);
-        setText("#productHeroTitle", product.name);
-        setText(
-          "#productHeroText",
-          `${product.line} com foco em imagem real, clareza técnica e apresentação comercial mais profissional.`
-        );
-
         setText("#productTitle", product.name);
         setText("#productCode", `Código do produto: ${product.code || "Inserir código real"}`);
         setText("#productDescription", product.description || product.summary || "");
@@ -282,7 +364,7 @@
           .map((image, index) => {
             const isActive =
               index === 0
-                ? ' style="outline:2px solid rgba(198, 31, 31, 0.18);"'
+                ? ' style="outline:2px solid rgba(198, 31, 31, 0.25);"'
                 : "";
 
             return `
@@ -305,7 +387,7 @@
               item.style.outline = "";
             });
 
-            button.style.outline = "2px solid rgba(198, 31, 31, 0.18)";
+            button.style.outline = "2px solid rgba(198, 31, 31, 0.25)";
           });
         });
       }
@@ -435,7 +517,7 @@
           .slice(0, 3)
           .map(
             (related) => `
-              <article class="product-card">
+              <article class="product-card shop-product-card">
                 <div class="product-card-image has-photo">
                   <img src="${related.image}" alt="${related.name}" />
                   <span class="product-badge">${related.line}</span>
@@ -459,7 +541,7 @@
 
                   <div class="product-actions">
                     <a href="produto.html?slug=${related.slug}" class="product-btn-primary">Ver produto</a>
-                    <a href="produtos.html" class="product-btn-secondary">Voltar ao catálogo</a>
+                    <a href="produtos.html" class="product-btn-secondary">Loja</a>
                   </div>
                 </div>
               </article>

@@ -1,87 +1,176 @@
-<header class="site-header">
-  <div class="topbar">
-    <div class="container">
-      <div class="quality-text">
-        Qualidade em produtos suínos in natura e congelados
-      </div>
+<header class="store-header">
+  <div class="store-topbar">
+    <div class="container store-topbar-content">
+      <p class="store-topbar-text">
+        <i class="fa-solid fa-truck-fast"></i>
+        <span>Atendimento rápido pelo WhatsApp e catálogo digital Ciacarne</span>
+      </p>
 
-      <div class="topbar-right">
-        <a class="top-contact" href="tel:+553138761900">
+      <div class="store-topbar-links">
+        <a href="https://wa.me/5531980392433" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>WhatsApp</span>
+        </a>
+
+        <a href="tel:+553138761900">
           <i class="fa-solid fa-phone"></i>
           <span>(31) 3876-1900</span>
         </a>
 
-        <a
-          class="top-contact"
-          href="https://wa.me/5531980392433"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="fa-brands fa-whatsapp"></i>
-          <span>(31) 9 8039-2433</span>
-        </a>
-
-        <a class="top-contact" href="mailto:ciacarne@ciacarne.com.br">
+        <a href="mailto:ciacarne@ciacarne.com.br">
           <i class="fa-solid fa-envelope"></i>
-          <span>ciacarne@ciacarne.com.br</span>
+          <span>E-mail</span>
         </a>
-
-        <div class="socials">
-          <a class="social-link" href="#" aria-label="Facebook">
-            <i class="fa-brands fa-facebook-f"></i>
-          </a>
-
-          <a class="social-link" href="#" aria-label="Instagram">
-            <i class="fa-brands fa-instagram"></i>
-          </a>
-
-          <a class="social-link" href="#" aria-label="YouTube">
-            <i class="fa-brands fa-youtube"></i>
-          </a>
-
-          <a class="social-link" href="#" aria-label="TikTok">
-            <i class="fa-brands fa-tiktok"></i>
-          </a>
-        </div>
       </div>
     </div>
   </div>
 
-  <div class="navbar-wrap">
-    <div class="container navbar">
-      <a href="index.html" class="logo" aria-label="Ciacarne">
-        <img src="assets/img/logo-ciacarne.png" alt="Ciacarne Alimentos" />
-      </a>
-
-      <div class="nav-right">
-        <button class="search-btn" aria-label="Buscar">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-
-        <nav class="main-nav" aria-label="Menu principal">
-          <a href="index.html">HOME</a>
-          <a href="#">A EMPRESA</a>
-          <a href="produtos.html" class="dropdown">
-            PRODUTOS <i class="fa-solid fa-caret-down"></i>
-          </a>
-          <a href="#">RECEITAS</a>
-          <a href="#">CONTATO</a>
-        </nav>
-
-        <a
-          class="cta-btn"
-          href="https://wa.me/5531980392433"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="fa-brands fa-whatsapp"></i>
-          <span>FALE CONOSCO</span>
-        </a>
-
-        <button class="mobile-toggle" aria-label="Abrir menu">
+  <div class="store-mainbar">
+    <div class="container store-mainbar-content">
+      <div class="store-brand-wrap">
+        <button class="store-mobile-toggle" aria-label="Abrir menu" type="button">
           <i class="fa-solid fa-bars"></i>
         </button>
+
+        <a href="index.html" class="store-logo" aria-label="Ciacarne">
+          <img src="assets/img/logo-ciacarne.png" alt="Ciacarne Alimentos" />
+        </a>
+      </div>
+
+      <form class="store-search" action="produtos.html" method="get">
+        <input
+          type="text"
+          name="search"
+          placeholder="O que você procura hoje? Ex.: bacon, costela, linguiça..."
+          aria-label="Buscar produtos"
+        />
+        <button type="submit" aria-label="Buscar">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </form>
+
+      <div class="store-actions">
+        <a href="#contato" class="store-action-item" aria-label="Atendimento">
+          <i class="fa-regular fa-user"></i>
+          <span>Atendimento</span>
+        </a>
+
+        <a href="produtos.html?tag=destaques" class="store-action-item" aria-label="Favoritos">
+          <i class="fa-regular fa-heart"></i>
+          <span>Favoritos</span>
+        </a>
+
+        <a href="produtos.html" class="store-cart-btn" aria-label="Carrinho">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>Carrinho</span>
+          <strong>0</strong>
+        </a>
       </div>
     </div>
   </div>
+
+  <div class="store-nav-row">
+    <div class="container store-nav-content">
+      <nav class="store-main-nav" aria-label="Menu principal">
+        <a href="index.html">Início</a>
+        <a href="produtos.html">Loja</a>
+        <a href="produtos.html?line=Processados">Processados</a>
+        <a href="produtos.html?line=Temperados">Temperados</a>
+        <a href="produtos.html?line=In%20Natura">In Natura</a>
+        <a href="produtos.html?tag=destaques">Ofertas</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <a
+        class="store-whatsapp-cta"
+        href="https://wa.me/5531980392433"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <i class="fa-brands fa-whatsapp"></i>
+        <span>Compre pelo WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="store-categories-row">
+    <div class="container store-categories-content">
+      <a href="produtos.html?line=Processados" class="store-category-pill">Processados</a>
+      <a href="produtos.html?tag=bacon" class="store-category-pill">Linha Bacon</a>
+      <a href="produtos.html?tag=linguicas" class="store-category-pill">Linguiças</a>
+      <a href="produtos.html?tag=costela" class="store-category-pill">Costelas</a>
+      <a href="produtos.html?line=Temperados" class="store-category-pill">Temperados</a>
+      <a href="produtos.html?line=In%20Natura" class="store-category-pill">In Natura</a>
+      <a href="produtos.html?tag=destaques" class="store-category-pill category-pill-highlight">Mais vendidos</a>
+    </div>
+  </div>
+
+  <div class="store-mobile-panel" id="storeMobilePanel">
+    <div class="store-mobile-panel-head">
+      <strong>Menu</strong>
+      <button class="store-mobile-close" type="button" aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <nav class="store-mobile-nav" aria-label="Menu mobile">
+      <a href="index.html">Início</a>
+      <a href="produtos.html">Loja</a>
+      <a href="produtos.html?line=Processados">Processados</a>
+      <a href="produtos.html?line=Temperados">Temperados</a>
+      <a href="produtos.html?line=In%20Natura">In Natura</a>
+      <a href="produtos.html?tag=destaques">Ofertas</a>
+      <a href="#contato">Contato</a>
+    </nav>
+
+    <a
+      class="store-mobile-whatsapp"
+      href="https://wa.me/5531980392433"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <i class="fa-brands fa-whatsapp"></i>
+      <span>Falar no WhatsApp</span>
+    </a>
+
+    <div class="store-mobile-socials">
+      <a
+        href="https://www.facebook.com/CiacarneOficial"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+      >
+        <i class="fa-brands fa-facebook-f"></i>
+      </a>
+
+      <a
+        href="https://www.instagram.com/ciacarneoficial/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+      >
+        <i class="fa-brands fa-instagram"></i>
+      </a>
+
+      <a
+        href="https://www.youtube.com/@ciacarneoficial"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="YouTube"
+      >
+        <i class="fa-brands fa-youtube"></i>
+      </a>
+
+      <a
+        href="https://www.tiktok.com/@ciacarneoficial"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="TikTok"
+      >
+        <i class="fa-brands fa-tiktok"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="store-mobile-overlay" id="storeMobileOverlay"></div>
 </header>
