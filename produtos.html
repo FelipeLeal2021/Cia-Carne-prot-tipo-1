@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Produtos | Ciacarne</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/header-footer.css" />
+  <link rel="stylesheet" href="assets/css/pages.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  />
+</head>
+<body data-page="produtos">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span>Catálogo de Produtos</span>
+        </div>
+
+        <div class="page-hero-content">
+          <span class="section-kicker">Catálogo</span>
+          <h1>Linhas de produtos Ciacarne</h1>
+          <p>
+            O catálogo agora reúne processados, temperados e in natura em uma estrutura
+            visual mais comercial, organizada e pronta para crescer.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div class="catalog-search">
+            <label for="catalogSearch">Buscar produto</label>
+            <input
+              id="catalogSearch"
+              type="text"
+              placeholder="Ex.: bacon, linguiça, costela, picanha, lombo..."
+            />
+          </div>
+
+          <div class="catalog-filters">
+            <div class="catalog-filter-box">
+              <label for="lineFilter">Linha</label>
+              <select id="lineFilter">
+                <option>Todas</option>
+                <option>Processados</option>
+                <option>Temperados</option>
+                <option>In Natura</option>
+              </select>
+            </div>
+
+            <div class="catalog-filter-box">
+              <label for="tempFilter">Conservação</label>
+              <select id="tempFilter">
+                <option>Todas</option>
+                <option>Defumado</option>
+                <option>Congelado</option>
+                <option>Resfriado</option>
+                <option>Cozido</option>
+                <option>Variado</option>
+              </select>
+            </div>
+
+            <div class="catalog-filter-box">
+              <label for="focusFilter">Formato</label>
+              <select id="focusFilter">
+                <option>Todos</option>
+                <option>Peso fechado</option>
+                <option>Venda consultiva</option>
+                <option>Kit</option>
+                <option>Premium</option>
+                <option>Varejo</option>
+                <option>B2B</option>
+                <option>Campanha</option>
+                <option>Consultivo</option>
+                <option>Tradicional</option>
+                <option>Diferenciado</option>
+                <option>Destaque</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar">
+            <div class="filter-panel">
+              <h3>Filtros rápidos</h3>
+              <div class="filter-tag-list">
+                <span class="filter-tag active">Todos</span>
+                <span class="filter-tag">Processados</span>
+                <span class="filter-tag">Temperados</span>
+                <span class="filter-tag">In Natura</span>
+                <span class="filter-tag">Bacon</span>
+                <span class="filter-tag">Costela</span>
+                <span class="filter-tag">Linguiças</span>
+              </div>
+            </div>
+
+            <div class="filter-panel">
+              <h3>Leitura comercial</h3>
+              <p>
+                Agora a vitrine passa a puxar os produtos direto da base dinâmica,
+                deixando o catálogo mais fácil de manter, atualizar e expandir.
+              </p>
+            </div>
+          </aside>
+
+          <div class="catalog-content">
+            <div class="catalog-summary">
+              <p><strong>Carregando produtos...</strong> aguarde um instante.</p>
+              <a href="#" class="section-link">Baixar catálogo</a>
+            </div>
+
+            <div class="catalog-grid" id="catalogGrid">
+              <div class="catalog-loading-state">
+                Os produtos serão carregados automaticamente pela base dinâmica.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner" id="contato">
+      <div class="container">
+        <div class="cta-banner-content">
+          <div class="cta-banner-text">
+            <span class="section-kicker section-kicker-light">Contato comercial</span>
+            <h2>O catálogo já apresenta as três linhas principais.</h2>
+            <p>
+              Com processados, temperados e in natura no mesmo ambiente, a vitrine fica
+              muito mais completa e mais forte para a apresentação comercial.
+            </p>
+          </div>
+
+          <div class="cta-banner-actions">
+            <a href="#" class="btn-primary btn-primary-light">Solicitar proposta</a>
+            <a href="#" class="btn-outline-light">Falar no WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/products-data.js"></script>
+  <script src="assets/js/load-partials.js"></script>
+  <script src="assets/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciacarne | Protótipo</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/header-footer.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  />
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-kicker">Protótipo inicial</span>
+
+          <h1>Um novo conceito digital para apresentar a Ciacarne.</h1>
+
+          <p class="hero-description">
+            Estrutura inicial da nova presença digital da marca, com foco em catálogo,
+            experiência visual, mais clareza comercial e uma base sólida para evoluir
+            para e-commerce.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="produtos.html" class="btn-primary">Ver produtos</a>
+            <a href="#contato" class="btn-secondary">Fale conosco</a>
+          </div>
+
+          <div class="hero-highlights">
+            <div class="highlight-card">
+              <strong>+ catálogo</strong>
+              <span>Produtos organizados para apresentação e venda</span>
+            </div>
+
+            <div class="highlight-card">
+              <strong>+ clareza</strong>
+              <span>Informações comerciais e técnicas melhor distribuídas</span>
+            </div>
+
+            <div class="highlight-card">
+              <strong>+ presença</strong>
+              <span>Visual mais moderno e profissional para a marca</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-card">
+            <div class="hero-image-overlay">
+              <span class="hero-mini-badge">Ciacarne Alimentos</span>
+              <h2>Qualidade em produtos suínos processados</h2>
+              <p>Uma apresentação mais forte para catálogo, relacionamento comercial e futuro e-commerce.</p>
+            </div>
+          </div>
+
+          <div class="hero-floating-card hero-card-one">
+            <span>Linha destaque</span>
+            <strong>Processados</strong>
+          </div>
+
+          <div class="hero-floating-card hero-card-two">
+            <span>Estrutura pronta para</span>
+            <strong>GitHub Pages</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-strip" id="empresa">
+      <div class="container intro-strip-content">
+        <div class="intro-item">
+          <strong>Produtos</strong>
+          <span>Catálogo mais claro e navegável</span>
+        </div>
+
+        <div class="intro-item">
+          <strong>Receitas</strong>
+          <span>Conteúdo conectado à experiência comercial</span>
+        </div>
+
+        <div class="intro-item">
+          <strong>Marca</strong>
+          <span>Visual mais forte para apresentação ao cliente</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories-section" id="categorias">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">Linhas de produtos</span>
+            <h2>Organização do catálogo por categoria</h2>
+            <p>
+              A proposta aqui é transformar o conteúdo já existente em uma navegação mais clara,
+              destacando as principais linhas da Ciacarne e criando caminhos mais naturais para o cliente explorar.
+            </p>
+          </div>
+
+          <a href="produtos.html" class="section-link">Ver catálogo completo</a>
+        </div>
+
+        <div class="categories-grid">
+          <article class="category-card category-card-red">
+            <div class="category-icon">🔥</div>
+            <span class="category-label">Linha destaque</span>
+            <h3>Temperados</h3>
+            <p>
+              Produtos com maior apelo visual e comercial para campanhas, conveniência e ocasiões especiais.
+            </p>
+            <ul class="category-list">
+              <li>Costela temperada</li>
+              <li>Picanha temperada</li>
+              <li>Peças prontas para destaque</li>
+            </ul>
+            <a href="produtos.html?line=Temperados" class="category-button">Explorar categoria</a>
+          </article>
+
+          <article class="category-card">
+            <div class="category-icon">🥓</div>
+            <span class="category-label">Mais vendidos</span>
+            <h3>Processados</h3>
+            <p>
+              Linha ideal para organizar produtos com peso mais padronizado, kits, defumados e itens com forte potencial de venda.
+            </p>
+            <ul class="category-list">
+              <li>Bacon em cubos</li>
+              <li>Costela defumada</li>
+              <li>Linguiça defumada</li>
+            </ul>
+            <a href="produtos.html?line=Processados" class="category-button">Ver produtos</a>
+          </article>
+
+          <article class="category-card">
+            <div class="category-icon">📦</div>
+            <span class="category-label">Perfil comercial</span>
+            <h3>In Natura</h3>
+            <p>
+              Produtos com foco consultivo e técnico, ideais para compradores que precisam de mais detalhe sobre peso, caixa e padrão.
+            </p>
+            <ul class="category-list">
+              <li>Cortes especiais</li>
+              <li>Peças resfriadas</li>
+              <li>Venda por orçamento</li>
+            </ul>
+            <a href="produtos.html?line=In%20Natura" class="category-button">Conhecer linha</a>
+          </article>
+
+          <article class="category-card category-card-dark" id="receitas">
+            <div class="category-icon">🍽️</div>
+            <span class="category-label">Experiência de conteúdo</span>
+            <h3>Receitas & Combinações</h3>
+            <p>
+              Além do catálogo, a marca pode conectar receitas, uso dos produtos e campanhas sazonais para aumentar valor percebido.
+            </p>
+            <ul class="category-list">
+              <li>Entradas</li>
+              <li>Assados</li>
+              <li>Pratos principais</li>
+            </ul>
+            <a href="produtos.html?tag=destaques" class="category-button category-button-light">Ver inspiração</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="featured-products-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">Produtos em destaque</span>
+            <h2>Processados reais já aplicados na home</h2>
+            <p>
+              Agora a página inicial já começa a conversar com o catálogo real, usando as imagens dos produtos
+              que você organizou. Isso deixa a apresentação muito mais comercial e convincente.
+            </p>
+          </div>
+
+          <div class="product-tags">
+            <span class="product-tag active">Processados</span>
+            <span class="product-tag">Destaques</span>
+            <span class="product-tag">Defumados</span>
+          </div>
+        </div>
+
+        <div class="featured-products-grid">
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/bacon-em-cubos.png" alt="Bacon em cubos" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Produto destaque</span>
+                <span class="product-status">Destaque</span>
+              </div>
+
+              <h3>Bacon em cubos</h3>
+              <p>
+                Excelente produto para abrir a vitrine da home com imagem real e comunicação mais comercial.
+              </p>
+
+              <div class="product-meta">
+                <span>Bacon</span>
+                <span>Defumado</span>
+                <span>Peso fechado</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=bacon-em-cubos" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?tag=bacon" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/bacon-de-paleta.webp" alt="Bacon de paleta" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Linha processados</span>
+                <span class="product-status">Defumado</span>
+              </div>
+
+              <h3>Bacon de paleta</h3>
+              <p>
+                Reforça a família de bacon e ajuda a construir uma home mais conectada com o catálogo real.
+              </p>
+
+              <div class="product-meta">
+                <span>Bacon</span>
+                <span>Defumado</span>
+                <span>Venda consultiva</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=bacon-de-paleta" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?tag=bacon" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/costela-defumada.png" alt="Costela defumada" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Linha processados</span>
+                <span class="product-status">Premium</span>
+              </div>
+
+              <h3>Costela defumada</h3>
+              <p>
+                Produto com forte apelo visual para vitrines especiais, campanhas e destaque institucional.
+              </p>
+
+              <div class="product-meta">
+                <span>Defumado</span>
+                <span>Campanhas</span>
+                <span>Premium</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=costela-defumada" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?tag=costela" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/linguica-defumada.png" alt="Linguiça defumada" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Linha processados</span>
+                <span class="product-status">Varejo</span>
+              </div>
+
+              <h3>Linguiça defumada</h3>
+              <p>
+                Um item ótimo para enriquecer a vitrine com mais variedade e leitura de família de produtos.
+              </p>
+
+              <div class="product-meta">
+                <span>Linguiça</span>
+                <span>Defumado</span>
+                <span>Varejo</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=linguica-defumada" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?tag=linguicas" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/apresuntado.webp" alt="Apresuntado" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Linha processados</span>
+                <span class="product-status">Catálogo</span>
+              </div>
+
+              <h3>Apresuntado</h3>
+              <p>
+                Produto importante para mostrar amplitude de linha e reforçar a proposta institucional do catálogo.
+              </p>
+
+              <div class="product-meta">
+                <span>Processado</span>
+                <span>Fatiáveis</span>
+                <span>Consultivo</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=apresuntado" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?line=Processados" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-card-image has-photo">
+              <img src="assets/img/produtos/processados/bacon-manta-com-pele.webp" alt="Bacon manta com pele" />
+              <span class="product-badge">Processados</span>
+            </div>
+
+            <div class="product-card-body">
+              <div class="product-card-top">
+                <span class="product-code">Linha processados</span>
+                <span class="product-status">B2B</span>
+              </div>
+
+              <h3>Bacon manta com pele</h3>
+              <p>
+                Uma peça forte para enriquecer a seção de destaques com leitura mais técnica e comercial.
+              </p>
+
+              <div class="product-meta">
+                <span>Bacon</span>
+                <span>Defumado</span>
+                <span>B2B</span>
+              </div>
+
+              <div class="product-actions">
+                <a href="produto.html?slug=bacon-manta-com-pele" class="product-btn-primary">Ver detalhes</a>
+                <a href="produtos.html?tag=bacon" class="product-btn-secondary">Ver catálogo</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner" id="contato">
+      <div class="container">
+        <div class="cta-banner-content">
+          <div class="cta-banner-text">
+            <span class="section-kicker section-kicker-light">Apresentação comercial</span>
+            <h2>Um protótipo pensado para validar rápido com o cliente.</h2>
+            <p>
+              Essa estrutura já permite apresentar conceito visual, organização do catálogo,
+              identidade da marca e caminhos de evolução para as próximas etapas do projeto.
+            </p>
+          </div>
+
+          <div class="cta-banner-actions">
+            <a href="#" class="btn-primary btn-primary-light">Solicitar proposta</a>
+            <a href="#" class="btn-outline-light">Falar no WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/load-partials.js"></script>
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
