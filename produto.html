@@ -260,7 +260,7 @@
               href="https://wa.me/5531980392433"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-primary btn-primary-light"
+              class="btn-primary btn-primary-light product-store-final-cta-link"
             >
               Solicitar proposta
             </a>
@@ -325,6 +325,8 @@
           `Ajuda a fortalecer a linha ${product.line} e a construir uma navegação mais organizada para o catálogo.`
         );
 
+        renderPriceCard(product);
+        setProductCta(product);
         setMainImage(product);
         renderGalleryThumbs(product);
         renderBadges(product);
@@ -338,6 +340,30 @@
         const relatedTitle = document.getElementById("relatedSectionTitle");
         if (relatedTitle) {
           relatedTitle.textContent = `Outros produtos da linha ${product.line}`;
+        }
+      }
+
+      function renderPriceCard(product) {
+        const oldPrice = document.querySelector(".product-store-old-price");
+        const currentPrice = document.querySelector(".product-store-price");
+        const installment = document.querySelector(".product-store-installment");
+
+        if (oldPrice) oldPrice.textContent = getProductOldPriceLabel(product);
+        if (currentPrice) currentPrice.textContent = getProductCurrentPriceLabel(product);
+        if (installment) installment.textContent = getProductInstallmentLabel(product);
+      }
+
+      function setProductCta(product) {
+        const mainCta = document.querySelector(".product-store-main-cta");
+        const finalCta = document.querySelector(".product-store-final-cta-link");
+        const whatsappUrl = buildWhatsAppProductUrl(product);
+
+        if (mainCta) {
+          mainCta.href = whatsappUrl;
+        }
+
+        if (finalCta) {
+          finalCta.href = whatsappUrl;
         }
       }
 
@@ -532,6 +558,12 @@
                   <h3>${related.name}</h3>
                   <p>${related.summary}</p>
 
+                  <div class="shop-card-price">
+                    <small>${getProductOldPriceLabel(related)}</small>
+                    <strong>${getProductCurrentPriceLabel(related)}</strong>
+                    <span>${getProductInstallmentLabel(related)}</span>
+                  </div>
+
                   <div class="product-meta">
                     ${(related.specs || [])
                       .slice(0, 3)
@@ -541,7 +573,7 @@
 
                   <div class="product-actions">
                     <a href="produto.html?slug=${related.slug}" class="product-btn-primary">Ver produto</a>
-                    <a href="produtos.html" class="product-btn-secondary">Loja</a>
+                    <a href="${buildWhatsAppProductUrl(related)}" target="_blank" rel="noopener noreferrer" class="product-btn-secondary">Pedir</a>
                   </div>
                 </div>
               </article>

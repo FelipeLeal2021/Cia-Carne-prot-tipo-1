@@ -282,8 +282,114 @@ function renderCatalogCards(catalogGrid, products) {
 }
 
 function createCatalogCard(product) {
+  return createSalesProductCard(product, {
+    cardClassName: "catalog-product-card is-sales-card",
+    primaryLabel: "Ver produto",
+    secondaryLabel: "Pedir agora",
+    primaryHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    secondaryHref: buildWhatsAppProductUrl(product)
+  });
+}
+
+function getProductNumericValue(value) {
+  const parsed = Number(String(value ?? "").replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function getProductDiscountPercentage(product) {
+  const oldPrice = getProductNumericValue(product.oldPrice ?? product.comparePrice);
+  const currentPrice = getProductNumericValue(
+    product.currentPrice ?? product.salePrice ?? product.price
+  );
+
+  if (!oldPrice || !currentPrice || oldPrice <= currentPrice) {
+    return 0;
+  }
+
+  return Math.round(((oldPrice - currentPrice) / oldPrice) * 100);
+}
+
+function getProductCardFlag(product) {
+  const discount = getProductDiscountPercentage(product);
+  const normalizedStatus = normalizeText(product.status || "");
+  const normalizedFormat = normalizeText(product.format || "");
+  const normalizedLine = normalizeText(product.line || "");
+
+  if (discount > 0) return `${discount}% OFF`;
+  if (normalizedStatus.includes("destaque")) return "Mais vendido";
+  if (normalizedFormat.includes("premium")) return "Premium";
+  if (normalizedLine.includes("temperados")) return "Pronto para assar";
+  if (normalizedLine.includes("processados")) return "Top da semana";
+
+  return "Escolha da loja";
+}
+
+function getProductCardHook(product) {
+  const normalizedLine = normalizeText(product.line || "");
+  const normalizedCategory = normalizeText(product.category || "");
+  const normalizedFormat = normalizeText(product.format || "");
+  const specs = normalizeText((product.specs || []).join(" "));
+
+  if (normalizedCategory.includes("bacon")) {
+    return "Ótimo giro de vitrine e forte apelo de compra.";
+  }
+
+  if (normalizedCategory.includes("costela")) {
+    return "Perfeito para campanhas, combos e ocasiões especiais.";
+  }
+
+  if (normalizedCategory.includes("picanha")) {
+    return "Corte de maior valor percebido para uma vitrine premium.";
+  }
+
+  if (normalizedLine.includes("temperados")) {
+    return "Praticidade e apresentação forte para vender mais rápido.";
+  }
+
+  if (normalizedLine.includes("processados")) {
+    return "Produto estratégico para varejo, kits e revenda.";
+  }
+
+  if (normalizedLine.includes("in natura")) {
+    return "Boa opção para reforçar variedade e profundidade de mix.";
+  }
+
+  if (normalizedFormat.includes("premium") || specs.includes("premium")) {
+    return "Item premium com visual mais forte e ticket mais alto.";
+  }
+
+  return "Produto com boa leitura comercial para o catálogo da loja.";
+}
+
+function getProductCardNote(product) {
+  const normalizedConservation = normalizeText(product.conservation || "");
+  const normalizedFormat = normalizeText(product.format || "");
+
+  if (normalizedConservation.includes("resfriado")) {
+    return "Atendimento rápido e negociação consultiva.";
+  }
+
+  if (normalizedConservation.includes("congelado")) {
+    return "Ideal para pedido programado e vitrine comercial.";
+  }
+
+  if (normalizedFormat.includes("kit")) {
+    return "Ótimo para combos, sazonalidade e campanhas.";
+  }
+
+  return "Preço visual para protótipo e pedido via WhatsApp.";
+}
+
+function createSalesProductCard(product, options = {}) {
+  const {
+    cardClassName = "",
+    primaryLabel = "Ver produto",
+    secondaryLabel = "Pedir agora",
+    primaryHref = `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    secondaryHref = buildWhatsAppProductUrl(product)
+  } = options;
+
   const productName = escapeHTML(product.name || "Produto");
-  const productSlug = encodeURIComponent(product.slug || "");
   const productLine = escapeHTML(product.line || "Linha");
   const productCategory = escapeHTML(product.category || "Categoria");
   const productStatus = escapeHTML(product.status || "Catálogo");
@@ -294,12 +400,16 @@ function createCatalogCard(product) {
   const oldPrice = getProductOldPriceLabel(product);
   const currentPrice = getProductCurrentPriceLabel(product);
   const installment = getProductInstallmentLabel(product);
+  const productFlag = escapeHTML(getProductCardFlag(product));
+  const productHook = escapeHTML(getProductCardHook(product));
+  const productNote = escapeHTML(getProductCardNote(product));
 
   return `
-    <article class="product-card shop-product-card catalog-product-card">
+    <article class="product-card shop-product-card ${cardClassName}">
       <div class="product-card-image has-photo">
         <img src="${productImage}" alt="${productName}" loading="lazy" />
         <span class="product-badge">${productLine}</span>
+        <span class="product-card-flag">${productFlag}</span>
       </div>
 
       <div class="product-card-body">
@@ -310,6 +420,11 @@ function createCatalogCard(product) {
 
         <h3>${productName}</h3>
         <p>${productSummary}</p>
+
+        <div class="product-card-hook">
+          <i class="fa-solid fa-fire"></i>
+          <span>${productHook}</span>
+        </div>
 
         <div class="shop-card-price">
           <small>${oldPrice}</small>
@@ -325,8 +440,20 @@ function createCatalogCard(product) {
         </div>
 
         <div class="product-actions">
-          <a href="produto.html?slug=${productSlug}" class="product-btn-primary">Ver produto</a>
-          <a href="${buildWhatsAppProductUrl(product)}" target="_blank" rel="noopener noreferrer" class="product-btn-secondary">Pedir</a>
+          <a href="${escapeHTML(primaryHref)}" class="product-btn-primary">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>${escapeHTML(primaryLabel)}</span>
+          </a>
+
+          <a href="${escapeHTML(secondaryHref)}" target="_blank" rel="noopener noreferrer" class="product-btn-secondary">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>${escapeHTML(secondaryLabel)}</span>
+          </a>
+        </div>
+
+        <div class="product-card-note">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>${productNote}</span>
         </div>
       </div>
     </article>
@@ -455,59 +582,26 @@ function getHomeProductsByFilter(filterKey, products) {
 }
 
 function getCuratedHomeProducts(products) {
-  return [...products].sort((a, b) => getCatalogProductScore(b) - getCatalogProductScore(a));
+  return [...products].sort((a, b) => {
+    const discountA = getProductDiscountPercentage(a);
+    const discountB = getProductDiscountPercentage(b);
+
+    if (discountB !== discountA) {
+      return discountB - discountA;
+    }
+
+    return getCatalogProductScore(b) - getCatalogProductScore(a);
+  });
 }
 
 function createHomeFeaturedCard(product) {
-  const productName = escapeHTML(product.name || "Produto");
-  const productSlug = encodeURIComponent(product.slug || "");
-  const productLine = escapeHTML(product.line || "Linha");
-  const productCategory = escapeHTML(product.category || "Categoria");
-  const productStatus = escapeHTML(product.status || "Catálogo");
-  const productSummary = escapeHTML(product.summary || "");
-  const productImage = escapeHTML(product.image || "");
-  const productSpecs = Array.isArray(product.specs) ? product.specs : [];
-
-  const oldPrice = getProductOldPriceLabel(product);
-  const currentPrice = getProductCurrentPriceLabel(product);
-  const installment = getProductInstallmentLabel(product);
-
-  return `
-    <article class="product-card shop-product-card">
-      <div class="product-card-image has-photo">
-        <img src="${productImage}" alt="${productName}" loading="lazy" />
-        <span class="product-badge">${productLine}</span>
-      </div>
-
-      <div class="product-card-body">
-        <div class="product-card-top">
-          <span class="product-code">${productCategory}</span>
-          <span class="product-status">${productStatus}</span>
-        </div>
-
-        <h3>${productName}</h3>
-        <p>${productSummary}</p>
-
-        <div class="shop-card-price">
-          <small>${oldPrice}</small>
-          <strong>${currentPrice}</strong>
-          <span>${installment}</span>
-        </div>
-
-        <div class="product-meta">
-          ${productSpecs
-            .slice(0, 3)
-            .map((spec) => `<span>${escapeHTML(spec)}</span>`)
-            .join("")}
-        </div>
-
-        <div class="product-actions">
-          <a href="produto.html?slug=${productSlug}" class="product-btn-primary">Comprar</a>
-          <a href="${buildCatalogUrl({ line: product.line })}" class="product-btn-secondary">Ver loja</a>
-        </div>
-      </div>
-    </article>
-  `;
+  return createSalesProductCard(product, {
+    cardClassName: "is-sales-card",
+    primaryLabel: "Ver produto",
+    secondaryLabel: "Pedir agora",
+    primaryHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    secondaryHref: buildWhatsAppProductUrl(product)
+  });
 }
 
 function getHomeFilterValue(button) {

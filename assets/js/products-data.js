@@ -550,6 +550,139 @@ window.PRODUCTS_DATA = [
   }
 ];
 
+const PRODUCT_PRICES = {
+  "apresuntado": {
+    currentPrice: 24.9,
+    oldPrice: 28.9,
+    installmentText: "ou 2x de R$ 12,45 sem juros"
+  },
+  "bacon-de-paleta": {
+    currentPrice: 34.9,
+    oldPrice: 39.9,
+    installmentText: "ou 3x de R$ 11,63 sem juros"
+  },
+  "bacon-de-pernil": {
+    currentPrice: 36.9,
+    oldPrice: 41.9,
+    installmentText: "ou 3x de R$ 12,30 sem juros"
+  },
+  "bacon-em-cubos": {
+    currentPrice: 29.9,
+    oldPrice: 33.9,
+    installmentText: "ou 3x de R$ 9,97 sem juros"
+  },
+  "bacon-manta-com-pele": {
+    currentPrice: 39.9,
+    oldPrice: 45.9,
+    installmentText: "ou 4x de R$ 9,98 sem juros"
+  },
+  "costela-defumada": {
+    currentPrice: 44.9,
+    oldPrice: 49.9,
+    installmentText: "ou 4x de R$ 11,22 sem juros"
+  },
+  "embutido-cozido-de-pernil-suino": {
+    currentPrice: 26.9,
+    oldPrice: 31.9,
+    installmentText: "ou 2x de R$ 13,45 sem juros"
+  },
+  "linguica-defumada": {
+    currentPrice: 24.9,
+    oldPrice: 27.9,
+    installmentText: "ou 2x de R$ 12,45 sem juros"
+  },
+  "linguica-tipo-calabresa-defumada-3-gomos": {
+    currentPrice: 27.9,
+    oldPrice: 31.9,
+    installmentText: "ou 2x de R$ 13,95 sem juros"
+  },
+  "lombo-temperado-congelado": {
+    currentPrice: 32.9,
+    oldPrice: 37.9,
+    installmentText: "ou 3x de R$ 10,97 sem juros"
+  },
+  "picanha-temperada-congelada": {
+    currentPrice: 64.9,
+    oldPrice: 72.9,
+    installmentText: "ou 6x de R$ 10,82 sem juros"
+  },
+  "costela-temperada-congelada": {
+    currentPrice: 38.9,
+    oldPrice: 43.9,
+    installmentText: "ou 4x de R$ 9,73 sem juros"
+  },
+  "lombo-temperado-resfriado": {
+    currentPrice: 34.9,
+    oldPrice: 39.9,
+    installmentText: "ou 3x de R$ 11,63 sem juros"
+  },
+  "costela-temperada-resfriada": {
+    currentPrice: 42.9,
+    oldPrice: 47.9,
+    installmentText: "ou 4x de R$ 10,73 sem juros"
+  },
+  "kit-festa": {
+    currentPrice: 59.9,
+    oldPrice: 67.9,
+    installmentText: "ou 5x de R$ 11,98 sem juros"
+  },
+  "picanha-temperada-resfriada": {
+    currentPrice: 69.9,
+    oldPrice: 77.9,
+    installmentText: "ou 6x de R$ 11,65 sem juros"
+  },
+  "barriga-tradicional-resfriada": {
+    currentPrice: 31.9,
+    oldPrice: 36.9,
+    installmentText: "ou 3x de R$ 10,63 sem juros"
+  },
+  "bochecha-congelada": {
+    currentPrice: 27.9,
+    oldPrice: 31.9,
+    installmentText: "ou 2x de R$ 13,95 sem juros"
+  },
+  "carre-6-ripas-sem-pele-resfriado": {
+    currentPrice: 54.9,
+    oldPrice: 61.9,
+    installmentText: "ou 5x de R$ 10,98 sem juros"
+  },
+  "carre-especial-sem-pele-resfriado": {
+    currentPrice: 58.9,
+    oldPrice: 65.9,
+    installmentText: "ou 5x de R$ 11,78 sem juros"
+  },
+  "costela-com-barriga-fatiada-picole-mineiro": {
+    currentPrice: 39.9,
+    oldPrice: 44.9,
+    installmentText: "ou 4x de R$ 9,98 sem juros"
+  },
+  "costela-com-barriga-resfriada": {
+    currentPrice: 36.9,
+    oldPrice: 41.9,
+    installmentText: "ou 3x de R$ 12,30 sem juros"
+  },
+  "costela-em-pedaco-tradicional-congelada": {
+    currentPrice: 33.9,
+    oldPrice: 37.9,
+    installmentText: "ou 3x de R$ 11,30 sem juros"
+  },
+  "costela-em-tiras-congelada": {
+    currentPrice: 29.9,
+    oldPrice: 33.9,
+    installmentText: "ou 3x de R$ 9,97 sem juros"
+  },
+  "lombo-inteiro-resfriado-especial": {
+    currentPrice: 49.9,
+    oldPrice: 55.9,
+    installmentText: "ou 5x de R$ 9,98 sem juros"
+  }
+};
+
+window.PRODUCTS_DATA = window.PRODUCTS_DATA.map((product) => ({
+  ...product,
+  ...(PRODUCT_PRICES[product.slug] || {})
+}));
+
 window.getProductBySlug = function (slug) {
   return window.PRODUCTS_DATA.find((product) => product.slug === slug) || null;
 };
