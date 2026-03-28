@@ -60,10 +60,10 @@
           <span>Favoritos</span>
         </a>
 
-        <a href="produtos.html" class="store-cart-btn" aria-label="Carrinho">
+        <a href="#carrinho" class="store-cart-btn js-open-cart" aria-label="Abrir carrinho visual">
           <i class="fa-solid fa-bag-shopping"></i>
           <span>Carrinho</span>
-          <strong>0</strong>
+          <strong data-cart-count>0</strong>
         </a>
       </div>
     </div>
@@ -123,6 +123,11 @@
       <a href="#contato">Contato</a>
     </nav>
 
+    <a href="#carrinho" class="store-mobile-whatsapp js-open-cart">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span>Abrir carrinho visual</span>
+    </a>
+
     <a
       class="store-mobile-whatsapp"
       href="https://wa.me/5531980392433"
@@ -173,4 +178,57 @@
   </div>
 
   <div class="store-mobile-overlay" id="storeMobileOverlay"></div>
+
+  <aside class="store-cart-drawer" id="storeCartDrawer" aria-hidden="true">
+    <div class="store-cart-head">
+      <div>
+        <span class="store-cart-kicker">Carrinho visual</span>
+        <h3>Seus produtos selecionados</h3>
+      </div>
+
+      <button type="button" class="store-cart-close js-close-cart" aria-label="Fechar carrinho">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="store-cart-progress">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <div>
+        <strong>Vitrine pronta para apresentação</strong>
+        <span data-cart-subtitle>Seu carrinho está esperando seus produtos</span>
+      </div>
+    </div>
+
+    <div class="store-cart-body">
+      <div class="store-cart-empty" data-cart-empty>
+        <i class="fa-solid fa-cart-shopping"></i>
+        <strong>Seu carrinho visual está vazio</strong>
+        <span>Adicione produtos da loja ou da página do produto para montar uma experiência completa.</span>
+      </div>
+
+      <div class="store-cart-list" data-cart-items></div>
+    </div>
+
+    <div class="store-cart-footer">
+      <div class="store-cart-subtotal-box">
+        <span>Subtotal visual</span>
+        <strong data-cart-subtotal>R$ 0,00</strong>
+      </div>
+
+      <div class="store-cart-actions-grid">
+        <a href="produtos.html" class="btn-secondary js-close-cart">Continuar comprando</a>
+        <a
+          href="https://wa.me/5531980392433"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary store-cart-finish"
+          data-cart-whatsapp
+        >
+          Fechar pedido no WhatsApp
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="store-cart-overlay" id="storeCartOverlay"></div>
 </header>

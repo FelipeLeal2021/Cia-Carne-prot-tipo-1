@@ -2,10 +2,14 @@ document.addEventListener("DOMContentLoaded", () => {
   initApp();
 });
 
+const CART_STORAGE_KEY = "cia_carne_visual_cart";
+
 function initApp() {
   highlightCurrentNavigation();
   initCatalogPage();
   initHomeFeaturedSection();
+  initCartSystem();
+  initProductPageCartCta();
 }
 
 /* ========================================
@@ -231,7 +235,8 @@ function productMatchesCatalogFilters(product, filters) {
     specs: normalizedSpecs,
     status: normalizedStatus,
     title: normalizeText(product.name || ""),
-    description: normalizeText(product.summary || "")
+    description: normalizeText(product.summary || ""),
+    product
   });
 
   return matchesSearch && matchesLine && matchesTemp && matchesFocus && matchesTag;
@@ -268,6 +273,7 @@ function getCatalogProductScore(product) {
   if (text.includes("costela")) score += 3;
   if (text.includes("linguica")) score += 2;
   if (text.includes("defumado")) score += 2;
+  score += Math.min(getProductDiscountPercentage(product), 20);
 
   return score;
 }
@@ -284,10 +290,13 @@ function renderCatalogCards(catalogGrid, products) {
 function createCatalogCard(product) {
   return createSalesProductCard(product, {
     cardClassName: "catalog-product-card is-sales-card",
-    primaryLabel: "Ver produto",
+    primaryLabel: "Adicionar",
     secondaryLabel: "Pedir agora",
-    primaryHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
-    secondaryHref: buildWhatsAppProductUrl(product)
+    primaryHref: "#carrinho",
+    secondaryHref: buildWhatsAppProductUrl(product),
+    primaryIsCart: true,
+    titleHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    imageHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`
   });
 }
 
@@ -386,7 +395,10 @@ function createSalesProductCard(product, options = {}) {
     primaryLabel = "Ver produto",
     secondaryLabel = "Pedir agora",
     primaryHref = `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
-    secondaryHref = buildWhatsAppProductUrl(product)
+    secondaryHref = buildWhatsAppProductUrl(product),
+    primaryIsCart = false,
+    titleHref = `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    imageHref = `produto.html?slug=${encodeURIComponent(product.slug || "")}`
   } = options;
 
   const productName = escapeHTML(product.name || "Produto");
@@ -396,6 +408,7 @@ function createSalesProductCard(product, options = {}) {
   const productSummary = escapeHTML(product.summary || "");
   const productImage = escapeHTML(product.image || "");
   const productSpecs = Array.isArray(product.specs) ? product.specs : [];
+  const productSlug = escapeHTML(product.slug || "");
 
   const oldPrice = getProductOldPriceLabel(product);
   const currentPrice = getProductCurrentPriceLabel(product);
@@ -405,12 +418,12 @@ function createSalesProductCard(product, options = {}) {
   const productNote = escapeHTML(getProductCardNote(product));
 
   return `
-    <article class="product-card shop-product-card ${cardClassName}">
-      <div class="product-card-image has-photo">
+    <article class="product-card shop-product-card ${cardClassName}" data-product-slug="${productSlug}">
+      <a href="${escapeHTML(imageHref)}" class="product-card-image has-photo" aria-label="Ver ${productName}">
         <img src="${productImage}" alt="${productName}" loading="lazy" />
         <span class="product-badge">${productLine}</span>
         <span class="product-card-flag">${productFlag}</span>
-      </div>
+      </a>
 
       <div class="product-card-body">
         <div class="product-card-top">
@@ -418,7 +431,9 @@ function createSalesProductCard(product, options = {}) {
           <span class="product-status">${productStatus}</span>
         </div>
 
-        <h3>${productName}</h3>
+        <h3>
+          <a href="${escapeHTML(titleHref)}" class="product-card-title-link">${productName}</a>
+        </h3>
         <p>${productSummary}</p>
 
         <div class="product-card-hook">
@@ -440,8 +455,12 @@ function createSalesProductCard(product, options = {}) {
         </div>
 
         <div class="product-actions">
-          <a href="${escapeHTML(primaryHref)}" class="product-btn-primary">
-            <i class="fa-solid fa-bag-shopping"></i>
+          <a
+            href="${escapeHTML(primaryHref)}"
+            class="product-btn-primary ${primaryIsCart ? "js-add-to-cart" : ""}"
+            ${primaryIsCart ? `data-product-slug="${productSlug}"` : ""}
+          >
+            <i class="fa-solid ${primaryIsCart ? "fa-cart-plus" : "fa-bag-shopping"}"></i>
             <span>${escapeHTML(primaryLabel)}</span>
           </a>
 
@@ -575,7 +594,13 @@ function getHomeProductsByFilter(filterKey, products) {
   }
 
   if (normalizedFilter === "ofertas") {
-    return [...products].sort((a, b) => getCatalogProductScore(b) - getCatalogProductScore(a));
+    return [...products].sort((a, b) => {
+      const discountA = getProductDiscountPercentage(a);
+      const discountB = getProductDiscountPercentage(b);
+
+      if (discountB !== discountA) return discountB - discountA;
+      return getCatalogProductScore(b) - getCatalogProductScore(a);
+    });
   }
 
   return getCuratedHomeProducts(products);
@@ -597,10 +622,13 @@ function getCuratedHomeProducts(products) {
 function createHomeFeaturedCard(product) {
   return createSalesProductCard(product, {
     cardClassName: "is-sales-card",
-    primaryLabel: "Ver produto",
+    primaryLabel: "Adicionar",
     secondaryLabel: "Pedir agora",
-    primaryHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
-    secondaryHref: buildWhatsAppProductUrl(product)
+    primaryHref: "#carrinho",
+    secondaryHref: buildWhatsAppProductUrl(product),
+    primaryIsCart: true,
+    titleHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`,
+    imageHref: `produto.html?slug=${encodeURIComponent(product.slug || "")}`
   });
 }
 
@@ -612,13 +640,384 @@ function getHomeFilterValue(button) {
 }
 
 /* ========================================
+   CARRINHO VISUAL
+======================================== */
+function initCartSystem() {
+  document.addEventListener("click", handleGlobalCartClick);
+  waitForCartShell();
+  window.addEventListener("storage", renderCartDrawer);
+}
+
+function waitForCartShell() {
+  let attempts = 0;
+  const maxAttempts = 80;
+
+  const timer = setInterval(() => {
+    attempts += 1;
+
+    const drawer = document.getElementById("storeCartDrawer");
+    const countEls = document.querySelectorAll("[data-cart-count]");
+
+    if ((!drawer || !countEls.length) && attempts < maxAttempts) {
+      return;
+    }
+
+    clearInterval(timer);
+    renderCartDrawer();
+  }, 120);
+}
+
+function initProductPageCartCta() {
+  if (getCurrentPageFile() !== "produto.html") return;
+
+  let attempts = 0;
+  const maxAttempts = 60;
+
+  const timer = setInterval(() => {
+    attempts += 1;
+
+    const ctaGroup = document.querySelector(".product-store-cta-group");
+    if (!ctaGroup && attempts < maxAttempts) {
+      return;
+    }
+
+    clearInterval(timer);
+
+    if (!ctaGroup || ctaGroup.querySelector(".product-store-cart-cta")) {
+      return;
+    }
+
+    const slug = getProductSlugFromPage();
+
+    const cartButton = document.createElement("a");
+    cartButton.href = "#carrinho";
+    cartButton.className = "btn-secondary product-store-cart-cta js-add-to-cart";
+    cartButton.setAttribute("data-product-slug", slug);
+    cartButton.innerHTML = `
+      <i class="fa-solid fa-cart-plus"></i>
+      <span>Adicionar ao carrinho</span>
+    `;
+
+    ctaGroup.insertBefore(cartButton, ctaGroup.firstElementChild || null);
+  }, 120);
+}
+
+function handleGlobalCartClick(event) {
+  const openCartTrigger = event.target.closest(".js-open-cart");
+  if (openCartTrigger) {
+    event.preventDefault();
+    openCartDrawer();
+    return;
+  }
+
+  const closeCartTrigger = event.target.closest(".js-close-cart");
+  if (closeCartTrigger) {
+    event.preventDefault();
+    closeCartDrawer();
+    return;
+  }
+
+  if (event.target.id === "storeCartOverlay") {
+    closeCartDrawer();
+    return;
+  }
+
+  const addToCartTrigger = event.target.closest(".js-add-to-cart");
+  if (addToCartTrigger) {
+    event.preventDefault();
+    const slug = addToCartTrigger.dataset.productSlug || getProductSlugFromCard(addToCartTrigger);
+    if (!slug) return;
+
+    addProductToCart(slug, 1);
+    openCartDrawer();
+    pulseCartCount();
+    return;
+  }
+
+  const increaseTrigger = event.target.closest(".js-cart-increase");
+  if (increaseTrigger) {
+    event.preventDefault();
+    updateCartItemQuantity(increaseTrigger.dataset.productSlug, 1);
+    return;
+  }
+
+  const decreaseTrigger = event.target.closest(".js-cart-decrease");
+  if (decreaseTrigger) {
+    event.preventDefault();
+    updateCartItemQuantity(decreaseTrigger.dataset.productSlug, -1);
+    return;
+  }
+
+  const removeTrigger = event.target.closest(".js-cart-remove");
+  if (removeTrigger) {
+    event.preventDefault();
+    removeProductFromCart(removeTrigger.dataset.productSlug);
+  }
+}
+
+function getProductSlugFromCard(element) {
+  return element.closest("[data-product-slug]")?.dataset.productSlug || "";
+}
+
+function getProductSlugFromPage() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("slug") || "bacon-em-cubos";
+}
+
+function getStoredCart() {
+  try {
+    const rawValue = window.localStorage.getItem(CART_STORAGE_KEY);
+    const parsedValue = rawValue ? JSON.parse(rawValue) : [];
+    return Array.isArray(parsedValue) ? parsedValue : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveStoredCart(cartItems) {
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+  } catch (error) {
+    /* noop */
+  }
+}
+
+function addProductToCart(slug, quantity = 1) {
+  const product = window.getProductBySlug?.(slug);
+  if (!product) return;
+
+  const cartItems = getStoredCart();
+  const existingItem = cartItems.find((item) => item.slug === slug);
+
+  if (existingItem) {
+    existingItem.quantity += quantity;
+  } else {
+    cartItems.push({
+      slug,
+      quantity: Math.max(1, quantity)
+    });
+  }
+
+  saveStoredCart(cartItems);
+  renderCartDrawer();
+}
+
+function updateCartItemQuantity(slug, delta) {
+  const cartItems = getStoredCart();
+  const item = cartItems.find((entry) => entry.slug === slug);
+  if (!item) return;
+
+  item.quantity += delta;
+
+  const sanitizedItems = cartItems.filter((entry) => entry.quantity > 0);
+  saveStoredCart(sanitizedItems);
+  renderCartDrawer();
+}
+
+function removeProductFromCart(slug) {
+  const nextCart = getStoredCart().filter((item) => item.slug !== slug);
+  saveStoredCart(nextCart);
+  renderCartDrawer();
+}
+
+function getResolvedCartItems() {
+  return getStoredCart()
+    .map((item) => {
+      const product = window.getProductBySlug?.(item.slug);
+      if (!product) return null;
+
+      return {
+        ...product,
+        quantity: Math.max(1, Number(item.quantity) || 1)
+      };
+    })
+    .filter(Boolean);
+}
+
+function getCartSubtotalValue(items) {
+  return items.reduce((total, item) => {
+    const price = getProductNumericValue(
+      item.currentPrice ?? item.salePrice ?? item.price
+    );
+    return total + (price || 0) * item.quantity;
+  }, 0);
+}
+
+function renderCartDrawer() {
+  const drawer = document.getElementById("storeCartDrawer");
+  const overlay = document.getElementById("storeCartOverlay");
+  const itemList = document.querySelector("[data-cart-items]");
+  const emptyState = document.querySelector("[data-cart-empty]");
+  const countElements = document.querySelectorAll("[data-cart-count]");
+  const subtotalElement = document.querySelector("[data-cart-subtotal]");
+  const subtitleElement = document.querySelector("[data-cart-subtitle]");
+  const whatsappButton = document.querySelector("[data-cart-whatsapp]");
+
+  const cartItems = getResolvedCartItems();
+  const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const subtotalValue = getCartSubtotalValue(cartItems);
+
+  countElements.forEach((element) => {
+    element.textContent = String(itemCount);
+    element.classList.toggle("has-items", itemCount > 0);
+  });
+
+  if (subtitleElement) {
+    subtitleElement.textContent = itemCount
+      ? `${itemCount} item(ns) no carrinho visual para sua apresentação`
+      : "Seu carrinho está esperando seus produtos";
+  }
+
+  if (subtotalElement) {
+    subtotalElement.textContent = formatCurrency(subtotalValue);
+  }
+
+  if (whatsappButton) {
+    whatsappButton.href = buildCartWhatsAppUrl(cartItems);
+    whatsappButton.classList.toggle("is-disabled", itemCount === 0);
+    whatsappButton.setAttribute("aria-disabled", itemCount === 0 ? "true" : "false");
+  }
+
+  if (emptyState) {
+    emptyState.style.display = itemCount ? "none" : "flex";
+  }
+
+  if (itemList) {
+    itemList.innerHTML = cartItems
+      .map(
+        (item) => `
+          <article class="store-cart-item">
+            <a href="produto.html?slug=${escapeHTML(item.slug || "")}" class="store-cart-item-image has-photo">
+              <img src="${escapeHTML(item.image || "")}" alt="${escapeHTML(item.name || "Produto")}" />
+            </a>
+
+            <div class="store-cart-item-content">
+              <div class="store-cart-item-top">
+                <div>
+                  <strong>${escapeHTML(item.name || "Produto")}</strong>
+                  <span>${escapeHTML(item.line || "Linha")}</span>
+                </div>
+
+                <button type="button" class="store-cart-item-remove js-cart-remove" data-product-slug="${escapeHTML(item.slug || "")}" aria-label="Remover produto">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+
+              <div class="store-cart-item-price-row">
+                <small>${getProductOldPriceLabel(item)}</small>
+                <strong>${getProductCurrentPriceLabel(item)}</strong>
+              </div>
+
+              <div class="store-cart-item-bottom">
+                <div class="store-cart-qty-control">
+                  <button type="button" class="js-cart-decrease" data-product-slug="${escapeHTML(item.slug || "")}" aria-label="Diminuir quantidade">-</button>
+                  <span>${item.quantity}</span>
+                  <button type="button" class="js-cart-increase" data-product-slug="${escapeHTML(item.slug || "")}" aria-label="Aumentar quantidade">+</button>
+                </div>
+
+                <div class="store-cart-item-subtotal">
+                  ${formatCurrency(
+                    (getProductNumericValue(item.currentPrice ?? item.salePrice ?? item.price) || 0) * item.quantity
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+  }
+
+  if (drawer) {
+    drawer.dataset.cartReady = "true";
+  }
+
+  if (overlay && !drawer?.classList.contains("is-open")) {
+    overlay.classList.remove("is-visible");
+  }
+}
+
+function openCartDrawer() {
+  const drawer = document.getElementById("storeCartDrawer");
+  const overlay = document.getElementById("storeCartOverlay");
+
+  renderCartDrawer();
+
+  if (drawer) {
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+
+  if (overlay) {
+    overlay.classList.add("is-visible");
+  }
+
+  document.body.classList.add("cart-open");
+}
+
+function closeCartDrawer() {
+  const drawer = document.getElementById("storeCartDrawer");
+  const overlay = document.getElementById("storeCartOverlay");
+
+  if (drawer) {
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+
+  if (overlay) {
+    overlay.classList.remove("is-visible");
+  }
+
+  document.body.classList.remove("cart-open");
+}
+
+function pulseCartCount() {
+  const countElements = document.querySelectorAll("[data-cart-count]");
+  countElements.forEach((element) => {
+    element.classList.add("is-pulsing");
+    window.setTimeout(() => {
+      element.classList.remove("is-pulsing");
+    }, 450);
+  });
+}
+
+function buildCartWhatsAppUrl(cartItems) {
+  const baseUrl = "https://wa.me/5531980392433";
+
+  if (!cartItems.length) {
+    return `${baseUrl}?text=${encodeURIComponent(
+      "Olá! Quero montar um pedido com os produtos da Ciacarne."
+    )}`;
+  }
+
+  const lines = cartItems.map((item) => {
+    const priceLabel = getProductCurrentPriceLabel(item);
+    return `• ${item.name} — qtd: ${item.quantity} — ${priceLabel}`;
+  });
+
+  const subtotal = formatCurrency(getCartSubtotalValue(cartItems));
+
+  const message = [
+    "Olá! Quero continuar este pedido da loja Ciacarne:",
+    "",
+    ...lines,
+    "",
+    `Subtotal visual: ${subtotal}`,
+    "",
+    "Pode me passar as próximas informações?"
+  ].join("\n");
+
+  return `${baseUrl}?text=${encodeURIComponent(message)}`;
+}
+
+/* ========================================
    URL / FILTROS
 ======================================== */
 function getCatalogStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
 
   return {
-    search: params.get("q") || "",
+    search: params.get("q") || params.get("search") || "",
     line: params.get("line") || "",
     temp: params.get("temp") || "",
     focus: params.get("focus") || "",
@@ -794,7 +1193,8 @@ function checkTagMatch(activeTag, data) {
     searchableText = "",
     format = "",
     specs = "",
-    status = ""
+    status = "",
+    product = null
   } = data;
 
   if (
@@ -808,13 +1208,15 @@ function checkTagMatch(activeTag, data) {
   if (activeTag === "bacon") return searchableText.includes("bacon");
   if (activeTag === "costela") return searchableText.includes("costela");
   if (activeTag === "linguicas") return searchableText.includes("linguica");
+  if (activeTag === "ofertas") return getProductDiscountPercentage(product || {}) > 0;
 
   if (activeTag === "destaques" || activeTag === "mais vendidos") {
     return (
       status.includes("destaque") ||
       format.includes("premium") ||
       specs.includes("premium") ||
-      category.includes("destaque")
+      category.includes("destaque") ||
+      getProductDiscountPercentage(product || {}) > 0
     );
   }
 
