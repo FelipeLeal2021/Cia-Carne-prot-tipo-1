@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 const CART_STORAGE_KEY = "cia_carne_visual_cart";
+const CHECKOUT_DEFAULT_SHIPPING = 14.9;
 
 function initApp() {
   highlightCurrentNavigation();
@@ -10,6 +11,7 @@ function initApp() {
   initHomeFeaturedSection();
   initCartSystem();
   initProductPageCartCta();
+  initCheckoutPage();
 }
 
 /* ========================================
@@ -39,7 +41,9 @@ function highlightCurrentNavigation() {
       const linkFile = getFileFromHref(href);
 
       const isStorePage =
-        currentFile === "produtos.html" || currentFile === "produto.html";
+        currentFile === "produtos.html" ||
+        currentFile === "produto.html" ||
+        currentFile === "checkout.html";
 
       const isCurrent =
         linkFile === currentFile ||
@@ -731,6 +735,7 @@ function handleGlobalCartClick(event) {
     addProductToCart(slug, 1);
     openCartDrawer();
     pulseCartCount();
+    renderCheckoutPage();
     return;
   }
 
@@ -744,7 +749,7 @@ function handleGlobalCartClick(event) {
   const decreaseTrigger = event.target.closest(".js-cart-decrease");
   if (decreaseTrigger) {
     event.preventDefault();
-    updateCartItemQuantity(decreaseTrigger.dataset.productSlug, -1);
+    updateCartItemQuantity(increaseTriggerFallback(decreaseTrigger), -1);
     return;
   }
 
@@ -752,7 +757,18 @@ function handleGlobalCartClick(event) {
   if (removeTrigger) {
     event.preventDefault();
     removeProductFromCart(removeTrigger.dataset.productSlug);
+    return;
   }
+
+  const finishCheckoutTrigger = event.target.closest("[data-checkout-finish]");
+  if (finishCheckoutTrigger) {
+    event.preventDefault();
+    handleCheckoutFinish();
+  }
+}
+
+function increaseTriggerFallback(element) {
+  return element?.dataset?.productSlug || "";
 }
 
 function getProductSlugFromCard(element) {
@@ -803,6 +819,8 @@ function addProductToCart(slug, quantity = 1) {
 }
 
 function updateCartItemQuantity(slug, delta) {
+  if (!slug) return;
+
   const cartItems = getStoredCart();
   const item = cartItems.find((entry) => entry.slug === slug);
   if (!item) return;
@@ -812,12 +830,14 @@ function updateCartItemQuantity(slug, delta) {
   const sanitizedItems = cartItems.filter((entry) => entry.quantity > 0);
   saveStoredCart(sanitizedItems);
   renderCartDrawer();
+  renderCheckoutPage();
 }
 
 function removeProductFromCart(slug) {
   const nextCart = getStoredCart().filter((item) => item.slug !== slug);
   saveStoredCart(nextCart);
   renderCartDrawer();
+  renderCheckoutPage();
 }
 
 function getResolvedCartItems() {
@@ -1005,6 +1025,276 @@ function buildCartWhatsAppUrl(cartItems) {
     `Subtotal visual: ${subtotal}`,
     "",
     "Pode me passar as próximas informações?"
+  ].join("\n");
+
+  return `${baseUrl}?text=${encodeURIComponent(message)}`;
+}
+
+/* ========================================
+   CHECKOUT
+======================================== */
+function initCheckoutPage() {
+  if (getCurrentPageFile() !== "checkout.html") return;
+
+  initCheckoutOptionStates();
+  initCheckoutFieldWatchers();
+  renderCheckoutPage();
+}
+
+function initCheckoutOptionStates() {
+  const optionInputs = document.querySelectorAll(
+    '.checkout-option input[type="radio"]'
+  );
+
+  optionInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      const groupName = input.name;
+
+      document
+        .querySelectorAll(`.checkout-option input[name="${groupName}"]`)
+        .forEach((groupInput) => {
+          groupInput.closest(".checkout-option")?.classList.toggle(
+            "active",
+            groupInput.checked
+          );
+        });
+
+      renderCheckoutPage();
+    });
+  });
+}
+
+function initCheckoutFieldWatchers() {
+  const fields = document.querySelectorAll(
+    "#checkoutName, #checkoutEmail, #checkoutPhone, #checkoutCpf, #checkoutCompany, #checkoutZip, #checkoutAddress, #checkoutDistrict, #checkoutCity, #checkoutState, #checkoutReference, #checkoutCardName, #checkoutCardNumber, #checkoutCardDate, #checkoutCardCvv, #checkoutInstallments, #checkoutNotes"
+  );
+
+  fields.forEach((field) => {
+    field.addEventListener("input", () => {
+      renderCheckoutFinishLink();
+    });
+
+    field.addEventListener("change", () => {
+      renderCheckoutFinishLink();
+    });
+  });
+}
+
+function renderCheckoutPage() {
+  if (getCurrentPageFile() !== "checkout.html") return;
+
+  const cartItems = getResolvedCartItems();
+  const itemsContainer = document.querySelector("[data-checkout-items]");
+  const subtotalEl = document.querySelector("[data-checkout-subtotal]");
+  const shippingEl = document.querySelector("[data-checkout-shipping]");
+  const shippingLabelEl = document.querySelector("[data-checkout-shipping-label]");
+  const totalEl = document.querySelector("[data-checkout-total]");
+  const installmentsSelect = document.getElementById("checkoutInstallments");
+
+  const subtotalValue = getCartSubtotalValue(cartItems);
+  const shippingValue = getCheckoutShippingValue();
+  const totalValue = subtotalValue + shippingValue;
+
+  if (itemsContainer) {
+    if (!cartItems.length) {
+      itemsContainer.innerHTML = `
+        <div class="checkout-loading-box">
+          Seu carrinho está vazio. Volte para a loja e adicione produtos para continuar.
+        </div>
+      `;
+    } else {
+      itemsContainer.innerHTML = cartItems
+        .map(
+          (item) => `
+            <article class="checkout-summary-item">
+              <div class="checkout-summary-thumb has-photo">
+                <img src="${escapeHTML(item.image || "")}" alt="${escapeHTML(item.name || "Produto")}" />
+              </div>
+
+              <div class="checkout-summary-content">
+                <strong>${escapeHTML(item.name || "Produto")}</strong>
+                <span>Qtd: ${item.quantity}</span>
+                <small>${formatCurrency(
+                  (getProductNumericValue(item.currentPrice ?? item.salePrice ?? item.price) || 0) * item.quantity
+                )}</small>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+    }
+  }
+
+  if (subtotalEl) subtotalEl.textContent = formatCurrency(subtotalValue);
+  if (shippingEl) shippingEl.textContent = formatCurrency(shippingValue);
+  if (shippingLabelEl) shippingLabelEl.textContent = formatCurrency(shippingValue);
+  if (totalEl) totalEl.textContent = formatCurrency(totalValue);
+
+  if (installmentsSelect) {
+    installmentsSelect.innerHTML = buildCheckoutInstallmentOptions(totalValue)
+      .map((label) => `<option>${label}</option>`)
+      .join("");
+  }
+
+  renderCheckoutFinishLink();
+}
+
+function getCheckoutShippingValue() {
+  const selectedDelivery = document.querySelector(
+    'input[name="deliveryType"]:checked'
+  );
+
+  if (!selectedDelivery) return CHECKOUT_DEFAULT_SHIPPING;
+
+  const normalizedValue = normalizeText(selectedDelivery.value || "");
+
+  if (normalizedValue.includes("retirada")) {
+    return 0;
+  }
+
+  return CHECKOUT_DEFAULT_SHIPPING;
+}
+
+function buildCheckoutInstallmentOptions(totalValue) {
+  const sanitizedTotal = Math.max(totalValue, 0);
+
+  if (!sanitizedTotal) {
+    return [
+      "1x de R$ 0,00 sem juros",
+      "2x de R$ 0,00 sem juros",
+      "3x de R$ 0,00 sem juros",
+      "4x de R$ 0,00 sem juros"
+    ];
+  }
+
+  return [1, 2, 3, 4].map((times) => {
+    const installmentValue = sanitizedTotal / times;
+    return `${times}x de ${formatCurrency(installmentValue)} sem juros`;
+  });
+}
+
+function getCheckoutFormData() {
+  const selectedPayment = document.querySelector(
+    'input[name="paymentType"]:checked'
+  );
+  const selectedDelivery = document.querySelector(
+    'input[name="deliveryType"]:checked'
+  );
+
+  return {
+    name: document.getElementById("checkoutName")?.value?.trim() || "",
+    email: document.getElementById("checkoutEmail")?.value?.trim() || "",
+    phone: document.getElementById("checkoutPhone")?.value?.trim() || "",
+    cpf: document.getElementById("checkoutCpf")?.value?.trim() || "",
+    company: document.getElementById("checkoutCompany")?.value?.trim() || "",
+    zip: document.getElementById("checkoutZip")?.value?.trim() || "",
+    address: document.getElementById("checkoutAddress")?.value?.trim() || "",
+    district: document.getElementById("checkoutDistrict")?.value?.trim() || "",
+    city: document.getElementById("checkoutCity")?.value?.trim() || "",
+    state: document.getElementById("checkoutState")?.value?.trim() || "",
+    reference: document.getElementById("checkoutReference")?.value?.trim() || "",
+    notes: document.getElementById("checkoutNotes")?.value?.trim() || "",
+    installments:
+      document.getElementById("checkoutInstallments")?.value?.trim() || "",
+    paymentMethod: selectedPayment?.value || "Pix",
+    deliveryType: selectedDelivery?.value || "Entrega comercial"
+  };
+}
+
+function renderCheckoutFinishLink() {
+  if (getCurrentPageFile() !== "checkout.html") return;
+
+  const finishButton = document.querySelector("[data-checkout-finish]");
+  if (!finishButton) return;
+
+  const cartItems = getResolvedCartItems();
+  const shippingValue = getCheckoutShippingValue();
+  const totalValue = getCartSubtotalValue(cartItems) + shippingValue;
+  const checkoutData = getCheckoutFormData();
+
+  finishButton.href = buildCheckoutWhatsAppUrl(
+    cartItems,
+    checkoutData,
+    shippingValue,
+    totalValue
+  );
+
+  const isEmpty = !cartItems.length;
+  finishButton.classList.toggle("is-disabled", isEmpty);
+  finishButton.setAttribute("aria-disabled", isEmpty ? "true" : "false");
+}
+
+function handleCheckoutFinish() {
+  const cartItems = getResolvedCartItems();
+
+  if (!cartItems.length) {
+    alert("Seu carrinho está vazio. Adicione produtos antes de finalizar.");
+    return;
+  }
+
+  const shippingValue = getCheckoutShippingValue();
+  const totalValue = getCartSubtotalValue(cartItems) + shippingValue;
+  const checkoutData = getCheckoutFormData();
+
+  window.open(
+    buildCheckoutWhatsAppUrl(cartItems, checkoutData, shippingValue, totalValue),
+    "_blank"
+  );
+}
+
+function buildCheckoutWhatsAppUrl(
+  cartItems,
+  checkoutData,
+  shippingValue,
+  totalValue
+) {
+  const baseUrl = "https://wa.me/5531980392433";
+
+  const cartLines = cartItems.length
+    ? cartItems.map((item) => {
+        const unitPrice =
+          getProductNumericValue(item.currentPrice ?? item.salePrice ?? item.price) || 0;
+        return `• ${item.name} — qtd: ${item.quantity} — ${formatCurrency(
+          unitPrice * item.quantity
+        )}`;
+      })
+    : ["• Carrinho vazio"];
+
+  const addressParts = [
+    checkoutData.address,
+    checkoutData.district,
+    checkoutData.city,
+    checkoutData.state,
+    checkoutData.zip
+  ].filter(Boolean);
+
+  const message = [
+    "Olá! Quero finalizar este pedido da loja Ciacarne:",
+    "",
+    "DADOS DO CLIENTE",
+    `Nome: ${checkoutData.name || "Não informado"}`,
+    `E-mail: ${checkoutData.email || "Não informado"}`,
+    `WhatsApp: ${checkoutData.phone || "Não informado"}`,
+    `CPF/CNPJ: ${checkoutData.cpf || "Não informado"}`,
+    `Empresa: ${checkoutData.company || "Não informado"}`,
+    "",
+    "ENTREGA",
+    `Tipo: ${checkoutData.deliveryType || "Entrega comercial"}`,
+    `Endereço: ${addressParts.join(" - ") || "Não informado"}`,
+    `Referência: ${checkoutData.reference || "Não informado"}`,
+    "",
+    "PAGAMENTO",
+    `Forma: ${checkoutData.paymentMethod || "Pix"}`,
+    `Parcelamento: ${checkoutData.installments || "Não informado"}`,
+    "",
+    "ITENS DO PEDIDO",
+    ...cartLines,
+    "",
+    `Subtotal: ${formatCurrency(getCartSubtotalValue(cartItems))}`,
+    `Entrega: ${formatCurrency(shippingValue)}`,
+    `Total: ${formatCurrency(totalValue)}`,
+    "",
+    `Observações: ${checkoutData.notes || "Nenhuma observação"}`
   ].join("\n");
 
   return `${baseUrl}?text=${encodeURIComponent(message)}`;
